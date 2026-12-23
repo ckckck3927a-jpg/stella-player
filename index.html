@@ -1,107 +1,116 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2d2654" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="스텔라 플레이어" />
   <title>스텔라 플레이어</title>
-  <meta name="theme-color" content="#3a335c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="스텔라 플레이어">
-  <link id="favicon-link" rel="icon" type="image/svg+xml" href="">
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="">
-  <link id="manifest-link" rel="manifest" href="">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237e84dc'/%3E%3Cstop offset='100%25' stop-color='%23d4dbff'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Ccircle cx='100' cy='100' r='96'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='96' fill='url(%23g)'/%3E%3Cg clip-path='url(%23c)'%3E%3Cpath d='M157 44 A79 79 0 1 1 43 156 L157 44 Z' fill='%23ffffff'/%3E%3Cpath d='M58 88 Q62 108 82 114 Q62 120 58 140 Q54 120 34 114 Q54 108 58 88 Z' fill='%23ffffff'/%3E%3Cpath d='M58 88 Q62 108 82 114 Q62 120 58 140 Q54 120 34 114 Q54 108 58 88 Z' fill='%23ffffff'/%3E%3Cpath d='M84 126 Q87 141 102 144 Q87 147 84 162 Q81 147 66 144 Q81 141 84 126 Z' fill='%2399a3ec'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #ffffff;
-      overflow: hidden;
-      background: #231e3d;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      color: #fff; overflow: hidden;
+      background: linear-gradient(180deg, #3b336b 0%, #241f42 50%, #151226 100%);
+      transition: background 0.8s ease;
     }
-    #app-bg {
-      position: fixed; inset: 0; z-index: 0;
-      background: linear-gradient(165deg, #4b4276 0%, #2a2448 52%, #19162b 100%);
-      transition: background 0.9s ease;
+    .app-bg {
+      background: linear-gradient(180deg, var(--bg-top, #3b336b) 0%, var(--bg-mid, #241f42) 52%, var(--bg-bot, #151226) 100%);
+      transition: background 0.8s ease;
     }
-    .scroll-area {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    .scroll-area::-webkit-scrollbar { display: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* 시크바 커스텀 */
-    input[type="range"].seek-slider {
-      -webkit-appearance: none; appearance: none;
-      width: 100%; height: 4px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.28); outline: none;
-    }
-    input[type="range"].seek-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 15px; height: 15px; border-radius: 50%;
-      background: #ffffff; cursor: pointer;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-    }
-    input[type="range"].seek-slider::-moz-range-thumb {
-      width: 15px; height: 15px; border-radius: 50%;
-      background: #ffffff; border: none; cursor: pointer;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-    }
-
-    /* 긴 제목 마키 효과 */
+    /* 긴 제목 마키 애니메이션 */
     .marquee-wrap { overflow: hidden; white-space: nowrap; position: relative; }
-    .marquee-text { display: inline-block; }
-    .marquee-active { animation: marqueeScroll 11s linear infinite; padding-left: 16px; }
-    @keyframes marqueeScroll {
-      0%, 15% { transform: translateX(0%); }
-      85%, 100% { transform: translateX(calc(-100% + 260px)); }
+    .marquee-text { display: inline-block; padding-left: 0; }
+    .marquee-animate { animation: marquee 12s linear infinite; padding-left: 100%; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
     }
 
-    /* 하단 탭 활성 스타일 */
-    .nav-btn.active { color: #ffffff; }
-    .nav-btn.active .nav-icon-wrap { background: rgba(255, 255, 255, 0.2); }
+    /* 커스텀 시크바 */
+    input[type="range"].seek-bar {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.28); outline: none; cursor: pointer;
+    }
+    input[type="range"].seek-bar::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+    input[type="range"].seek-bar::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%; border: none;
+      background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
   </style>
 </head>
-<body>
-  <div id="app-bg"></div>
+<body class="app-bg select-none">
+  <div id="app" class="flex flex-col h-[100dvh] w-full max-w-md mx-auto relative overflow-hidden">
 
-  <!-- 메인 앱 컨테이너 -->
-  <div class="relative z-10 flex flex-col w-full h-[100dvh] max-w-md mx-auto">
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 overflow-hidden relative">
 
-    <!-- 상단 뷰 영역 -->
-    <main class="flex-1 min-h-0 flex flex-col px-4 pt-4 pb-2 overflow-hidden">
-
-      <!-- 1. 재생 화면 (Player View) -->
-      <section id="view-player" class="flex-1 min-h-0 flex flex-col justify-between">
+      <!-- 1. 재생 화면 -->
+      <section id="view-player" class="h-full flex flex-col justify-between px-5 pt-4 pb-3 overflow-y-auto no-scrollbar">
         <!-- 앨범 표지 -->
-        <div class="flex-1 min-h-0 flex items-center justify-center py-2">
-          <div id="player-cover-wrap" class="relative w-full max-w-[310px] aspect-square rounded-2xl overflow-hidden shadow-2xl bg-black/25 border border-white/15 flex items-center justify-center">
-            <img id="player-cover-img" src="" alt="앨범 표지" class="hidden w-full h-full object-cover">
-            <div id="player-cover-placeholder" class="w-full h-full flex flex-col items-center justify-center p-8 text-center">
-              <div id="logo-placeholder-box" class="w-32 h-32 mb-3 opacity-90 drop-shadow-lg"></div>
-              <p class="text-xs text-white/60 font-medium">스텔라 플레이어</p>
+        <div class="flex-1 flex items-center justify-center py-2 min-h-[210px]">
+          <div id="cover-container" class="w-[74vw] max-w-[300px] aspect-square rounded-2xl overflow-hidden shadow-2xl bg-[#2a2448] border border-white/10 flex flex-col items-center justify-center relative">
+            <img id="player-cover" src="" alt="앨범 표지" class="w-full h-full object-cover hidden" />
+            <div id="player-cover-placeholder" class="flex flex-col items-center justify-center w-full h-full p-6">
+              <svg class="w-28 h-28 drop-shadow-xl" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="stellaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#7e84dc"/>
+                    <stop offset="100%" stop-color="#d4dbff"/>
+                  </linearGradient>
+                  <clipPath id="stellaClip">
+                    <circle cx="100" cy="100" r="95"/>
+                  </clipPath>
+                </defs>
+                <circle cx="100" cy="100" r="95" fill="url(#stellaGrad)"/>
+                <g clip-path="url(#stellaClip)">
+                  <path d="M157 44 A79 79 0 1 1 43 156 L157 44 Z" fill="#ffffff"/>
+                  <path d="M58 88 Q62 108 82 114 Q62 120 58 140 Q54 120 34 114 Q54 108 58 88 Z" fill="#ffffff"/>
+                  <path d="M84 126 Q87 141 102 144 Q87 147 84 162 Q81 147 66 144 Q81 141 84 126 Z" fill="#99a3ec"/>
+                </g>
+              </svg>
+              <span class="mt-3 text-xs font-semibold text-white/75 tracking-wide">스텔라 플레이어</span>
             </div>
           </div>
         </div>
 
         <!-- 곡 정보 & 컨트롤 -->
-        <div class="shrink-0 pt-2 pb-1">
-          <!-- 제목 / 아티스트 / 앨범 -->
+        <div class="shrink-0">
+          <!-- 제목 / 아티스트 / 앨범 / 다음 곡 미리보기 -->
           <div class="text-center mb-4 px-1">
             <div class="marquee-wrap">
               <h1 id="player-title" class="marquee-text text-xl font-bold tracking-tight text-white">재생 중인 곡 없음</h1>
             </div>
             <p id="player-artist" class="text-sm text-white/80 mt-1 truncate">스텔라 플레이어</p>
             <p id="player-album" class="text-xs text-white/55 mt-0.5 truncate">로컬 보관함</p>
+            <button id="btn-next-preview" class="mt-2 inline-flex items-center gap-1.5 max-w-full px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] text-white/85 transition active:scale-95">
+              <span id="next-preview-label" class="font-semibold text-amber-300 shrink-0">다음 곡</span>
+              <span id="next-preview-title" class="truncate">-</span>
+            </button>
           </div>
 
           <!-- 보조 아이콘 바 -->
           <div class="flex items-center justify-between px-1 mb-4 text-white/80">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
               <button id="btn-like" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="좋아요">
                 <svg id="icon-like" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
               </button>
@@ -111,260 +120,269 @@
               <button id="btn-add-current-pl" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="플레이리스트에 추가">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h12M4 12h12M4 18h8m6-3v6m-3-3h6"/></svg>
               </button>
-              <button id="btn-more" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="보관함 이동">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              <button id="btn-more" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="다음 곡 재생목록">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
               </button>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <button id="btn-repeat" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition relative" title="반복 모드">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h12l-3-3m3 3l-3 3M20 17H8l3 3m-3-3l3-3"/></svg>
-                <span id="repeat-badge" class="hidden absolute -top-0.5 -right-0.5 text-[9px] font-bold bg-white text-indigo-900 rounded-full w-3.5 h-3.5 flex items-center justify-center">1</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4m14-1v1a4 4 0 01-4 4H3"/></svg>
+                <span id="repeat-one-badge" class="hidden absolute top-1 right-1 text-[9px] font-bold bg-amber-400 text-black rounded-full w-3.5 h-3.5 flex items-center justify-center">1</span>
               </button>
-              <button id="btn-quick-search" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="검색">
+              <button id="btn-quick-search" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="빠른 검색">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
               </button>
-              <button id="btn-shuffle" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="셔플">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3m0 13v5h-5m-1-6l6 6M4 4l5 5"/></svg>
+              <button id="btn-shuffle" class="p-2 rounded-full hover:bg-white/10 active:scale-90 transition" title="셔플 재생">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
               </button>
             </div>
           </div>
 
           <!-- 시크바 -->
-          <div class="flex items-center gap-3 mb-4 px-1">
-            <span id="time-current" class="text-[11px] font-medium text-white/75 w-9 text-left tabular-nums">0:00</span>
-            <input id="seek-bar" type="range" min="0" max="100" value="0" class="seek-slider flex-1">
-            <span id="time-total" class="text-[11px] font-medium text-white/75 w-9 text-right tabular-nums">0:00</span>
+          <div class="flex items-center gap-3 mb-5 px-1">
+            <span id="time-current" class="text-[11px] text-white/75 w-9 text-right tabular-nums">0:00</span>
+            <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" class="seek-bar flex-1" />
+            <span id="time-duration" class="text-[11px] text-white/75 w-9 tabular-nums">0:00</span>
           </div>
 
           <!-- 메인 재생 컨트롤 -->
-          <div class="flex items-center justify-between px-1 pb-1">
-            <button id="btn-mute" class="p-2 rounded-full text-white/70 hover:text-white active:scale-90 transition" title="음소거">
-              <svg id="icon-vol" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          <div class="flex items-center justify-between px-1 pb-2">
+            <button id="btn-mute" class="p-2 text-white/75 hover:text-white active:scale-90 transition" title="음소거">
+              <svg id="icon-vol" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
             </button>
-            <button id="btn-prev" class="p-2 rounded-full text-white/90 hover:text-white active:scale-90 transition" title="이전 곡">
+            <button id="btn-prev" class="p-2 text-white hover:scale-105 active:scale-90 transition" title="이전 곡">
               <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
             </button>
-            <button id="btn-rw10" class="p-2 rounded-full text-white/75 hover:text-white active:scale-90 transition" title="10초 뒤로">
+            <button id="btn-rew10" class="p-2 text-white/80 hover:text-white active:scale-90 transition" title="10초 뒤로">
               <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
             </button>
-            <button id="btn-play-pause" class="w-16 h-16 rounded-full bg-white text-indigo-950 shadow-xl flex items-center justify-center active:scale-95 transition" title="재생/일시정지">
+            <button id="btn-play" class="w-16 h-16 rounded-full bg-white text-[#241f42] shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition" title="재생/일시정지">
               <svg id="icon-play" class="w-8 h-8 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
               <svg id="icon-pause" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             </button>
-            <button id="btn-fw10" class="p-2 rounded-full text-white/75 hover:text-white active:scale-90 transition" title="10초 앞으로">
+            <button id="btn-fwd10" class="p-2 text-white/80 hover:text-white active:scale-90 transition" title="10초 앞으로">
               <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
             </button>
-            <button id="btn-next" class="p-2 rounded-full text-white/90 hover:text-white active:scale-90 transition" title="다음 곡">
+            <button id="btn-next" class="p-2 text-white hover:scale-105 active:scale-90 transition" title="다음 곡">
               <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
             </button>
-            <button id="btn-eq-toast" class="p-2 rounded-full text-white/70 hover:text-white active:scale-90 transition" title="음질">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z"/></svg>
+            <button id="btn-eq" class="p-2 text-white/75 hover:text-white active:scale-90 transition" title="다음 곡 목록">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 19V11M10 19V5M16 19v-7M20 19v-4"/></svg>
             </button>
           </div>
+          <p class="text-center text-[10px] text-white/40 mt-1">아래로 스와이프하면 다음 곡으로 넘어갑니다</p>
         </div>
       </section>
 
-      <!-- 2. 보관함 화면 (Library View) -->
-      <section id="view-library" class="hidden flex-1 min-h-0 flex-col">
-        <div class="flex items-center justify-between mb-3 px-1 shrink-0">
+      <!-- 2. 보관함 화면 -->
+      <section id="view-library" class="hidden h-full flex flex-col px-4 pt-5 pb-2">
+        <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="text-lg font-bold">보관함</h2>
-            <p id="library-count" class="text-xs text-white/60">0곡</p>
+            <h2 class="text-xl font-bold">보관함</h2>
+            <p id="library-count" class="text-xs text-white/60">0곡 저장됨</p>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btn-toggle-select" class="px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 text-xs font-semibold active:scale-95 transition">선택</button>
-            <button id="btn-scan-folder" class="px-3 py-2 rounded-full bg-indigo-500/45 hover:bg-indigo-500/60 border border-white/15 text-xs font-semibold flex items-center gap-1 active:scale-95 transition" title="폴더 내 음악 자동 감지">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-              폴더 스캔
-            </button>
-            <button id="btn-upload-tracks" class="px-3 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/15 text-xs font-semibold active:scale-95 transition">+ 추가</button>
+            <button id="btn-toggle-select" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">선택</button>
+            <button id="btn-scan-folder" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/80 hover:bg-indigo-500 text-xs font-medium transition">폴더 스캔</button>
+            <button id="btn-add-files" class="px-2.5 py-1.5 rounded-xl bg-white text-[#241f42] hover:bg-white/90 text-xs font-semibold transition">음악 추가</button>
           </div>
         </div>
 
-        <div class="mb-2.5 px-1 shrink-0">
-          <input id="library-search" type="text" placeholder="보관함 내 제목, 아티스트 검색..." class="w-full bg-black/25 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/45 focus:outline-none focus:border-white/40">
-        </div>
+        <!-- 검색창 -->
+        <input id="library-search" type="text" placeholder="보관함 내 제목, 아티스트 검색..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/25 border border-white/10 text-sm text-white placeholder-white/45 outline-none focus:border-indigo-300/60 mb-3" />
 
-        <!-- 다중 선택 액션 바 -->
-        <div id="library-bulk-bar" class="hidden items-center justify-between gap-2 mb-2.5 px-2.5 py-2 rounded-xl bg-indigo-500/35 border border-white/20 shrink-0">
+        <!-- 다중 선택 바 -->
+        <div id="library-bulk-bar" class="hidden items-center justify-between gap-2 px-3 py-2 mb-2.5 rounded-xl bg-indigo-500/30 border border-indigo-300/40">
           <div class="flex items-center gap-2">
-            <button id="btn-select-all" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 transition">전체 선택</button>
-            <span id="selected-count-label" class="text-xs text-white/90 font-medium">0곡 선택됨</span>
+            <button id="btn-select-all" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-medium">전체 선택</button>
+            <span id="selected-count" class="text-xs text-white/85">0곡 선택됨</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btn-bulk-add-pl" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 active:scale-95 transition">플리 추가</button>
-            <button id="btn-bulk-delete" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-red-500/75 hover:bg-red-500 active:scale-95 transition">삭제</button>
+            <button id="btn-bulk-add-pl" class="px-2.5 py-1 rounded-lg bg-indigo-400 text-[#151226] text-xs font-semibold">플리 추가</button>
+            <button id="btn-bulk-delete" class="px-2.5 py-1 rounded-lg bg-rose-500/85 text-white text-xs font-semibold">삭제</button>
           </div>
         </div>
 
-        <div id="library-list" class="scroll-area flex-1 min-h-0 space-y-2 px-1 pb-2"></div>
+        <div id="library-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-4"></div>
       </section>
 
-      <!-- 3. 플레이리스트 목록 화면 (Playlists View) -->
-      <section id="view-playlists" class="hidden flex-1 min-h-0 flex-col">
-        <div class="flex items-center justify-between mb-3 px-1 shrink-0">
-          <h2 class="text-lg font-bold">플레이리스트</h2>
-          <button id="btn-new-playlist" class="px-3.5 py-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/15 text-xs font-semibold active:scale-95 transition">+ 새 목록</button>
+      <!-- 3. 플레이리스트 목록 화면 -->
+      <section id="view-playlists" class="hidden h-full flex flex-col px-4 pt-5 pb-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">플레이리스트</h2>
+          <button id="btn-new-playlist" class="px-3 py-1.5 rounded-xl bg-white text-[#241f42] text-xs font-semibold hover:bg-white/90 transition">+ 새 플레이리스트</button>
         </div>
-        <div id="playlists-grid" class="scroll-area flex-1 min-h-0 space-y-2.5 px-1 pb-2"></div>
+        <div id="playlists-grid" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5 pb-4"></div>
       </section>
 
-      <!-- 3-1. 플레이리스트 전용 상세 화면 (Playlist Detail View) -->
-      <section id="view-playlist-detail" class="hidden flex-1 min-h-0 flex-col">
-        <div class="flex items-center gap-2 mb-3 px-1 shrink-0">
-          <button id="btn-back-playlists" class="p-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 transition" title="뒤로">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div class="flex-1 min-w-0">
-            <h2 id="pl-detail-title" class="text-base font-bold truncate">플레이리스트</h2>
-            <p id="pl-detail-count" class="text-xs text-white/60">0곡</p>
-          </div>
-          <button id="btn-pl-delete" class="p-2 rounded-full text-white/55 hover:text-red-300 active:scale-90 transition" title="플레이리스트 삭제">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2 mb-3 px-1 shrink-0">
-          <button id="btn-pl-play-all" class="flex-1 py-2.5 rounded-xl bg-white text-indigo-950 font-semibold text-sm active:scale-95 transition">전체 재생</button>
-          <button id="btn-pl-shuffle-all" class="flex-1 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 font-semibold text-sm active:scale-95 transition">셔플 재생</button>
-        </div>
-
-        <div class="mb-2.5 px-1 shrink-0">
-          <input id="pl-detail-search" type="text" placeholder="이 플레이리스트 내 검색..." class="w-full bg-black/25 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/45 focus:outline-none focus:border-white/40">
-        </div>
-
-        <div id="pl-detail-list" class="scroll-area flex-1 min-h-0 space-y-2 px-1 pb-2"></div>
-      </section>
-
-      <!-- 4. 전체 검색 화면 (Search View) -->
-      <section id="view-search" class="hidden flex-1 min-h-0 flex-col">
-        <h2 class="text-lg font-bold mb-3 px-1 shrink-0">검색</h2>
-        <div class="mb-3 px-1 shrink-0">
-          <input id="global-search-input" type="text" placeholder="저장된 음악 제목, 아티스트 검색..." class="w-full bg-black/25 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/45 focus:outline-none focus:border-white/40">
-        </div>
-        <div id="global-search-results" class="scroll-area flex-1 min-h-0 space-y-2 px-1 pb-2"></div>
-      </section>
-
-      <!-- 5. 설정 / 설치 화면 (Settings View) -->
-      <section id="view-settings" class="hidden flex-1 min-h-0 flex-col">
-        <h2 class="text-lg font-bold mb-3 px-1 shrink-0">설정 및 앱 설치</h2>
-        <div class="scroll-area flex-1 min-h-0 space-y-3 px-1 pb-2">
-          <div class="p-4 rounded-2xl bg-black/25 border border-white/15 flex items-center gap-3">
-            <div id="settings-logo-box" class="w-12 h-12 shrink-0"></div>
+      <!-- 3-1. 플레이리스트 상세 화면 -->
+      <section id="view-playlist-detail" class="hidden h-full flex flex-col px-4 pt-5 pb-2">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="btn-pl-back" class="p-2 -ml-1 rounded-full hover:bg-white/10 transition shrink-0" title="뒤로가기">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
             <div class="min-w-0">
-              <p class="font-bold text-sm">스텔라 플레이어</p>
-              <p class="text-xs text-white/60 mt-0.5">광고 없는 로컬 PWA 음악 플레이어</p>
+              <h2 id="pl-detail-title" class="text-lg font-bold truncate">플레이리스트</h2>
+              <p id="pl-detail-count" class="text-xs text-white/60">0곡</p>
             </div>
           </div>
-
-          <div class="p-4 rounded-2xl bg-black/25 border border-white/15 space-y-2.5">
-            <p class="text-sm font-semibold">음악 가져오기</p>
-            <button id="btn-settings-scan" class="w-full py-2.5 rounded-xl bg-indigo-500/45 hover:bg-indigo-500/60 border border-white/15 text-sm font-semibold active:scale-95 transition">폴더 자동 스캔 (중복 제외)</button>
-            <button id="btn-settings-upload" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/15 text-sm font-semibold active:scale-95 transition">음악 / 영상 파일 직접 선택</button>
-            <p class="text-[11px] text-white/55 leading-relaxed">MP3/M4A 내장 앨범 아트 및 MP4/WEBM/MKV 영상의 썸네일을 자동으로 추출하여 배경색에 반영합니다.</p>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-black/25 border border-white/15 space-y-2">
-            <p class="text-sm font-semibold">휴대폰 앱으로 설치</p>
-            <button id="btn-install-pwa" class="hidden w-full py-2.5 rounded-xl bg-white text-indigo-950 font-semibold text-sm active:scale-95 transition">홈 화면에 앱 설치하기</button>
-            <p class="text-xs text-white/70 leading-relaxed">• <b>안드로이드(Chrome)</b>: 우측 상단 ⋮ → [홈 화면에 추가] 또는 [앱 설치]<br>• <b>아이폰(Safari)</b>: 하단 공유(□↑) → [홈 화면에 추가]</p>
-          </div>
+          <button id="btn-pl-delete" class="p-2 rounded-full text-rose-300 hover:bg-rose-500/20 transition shrink-0" title="플레이리스트 삭제">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+          </button>
         </div>
+
+        <div class="flex items-center gap-2 mb-3">
+          <button id="btn-pl-play-all" class="flex-1 py-2 rounded-xl bg-white text-[#241f42] text-xs font-semibold">전체 재생</button>
+          <button id="btn-pl-shuffle" class="flex-1 py-2 rounded-xl bg-white/15 hover:bg-white/20 text-xs font-semibold">셔플 재생</button>
+        </div>
+
+        <input id="pl-detail-search" type="text" placeholder="이 플레이리스트 내 검색..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/25 border border-white/10 text-sm text-white placeholder-white/45 outline-none focus:border-indigo-300/60 mb-3" />
+        <div id="pl-detail-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-4"></div>
       </section>
 
+      <!-- 4. 통합 검색 화면 -->
+      <section id="view-search" class="hidden h-full flex flex-col px-4 pt-5 pb-2">
+        <h2 class="text-xl font-bold mb-3">검색</h2>
+        <input id="global-search-input" type="text" placeholder="제목, 아티스트, 파일명 검색..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/25 border border-white/10 text-sm text-white placeholder-white/45 outline-none focus:border-indigo-300/60 mb-3" />
+        <div id="global-search-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-4"></div>
+      </section>
+
+      <!-- 5. 설정 / 앱 설치 안내 화면 -->
+      <section id="view-settings" class="hidden h-full flex flex-col px-4 pt-5 pb-4 overflow-y-auto no-scrollbar">
+        <h2 class="text-xl font-bold mb-4">설정 및 앱 설치</h2>
+
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10 mb-3 flex items-center gap-3.5">
+          <svg class="w-12 h-12 shrink-0" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="stellaGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#7e84dc"/>
+                <stop offset="100%" stop-color="#d4dbff"/>
+              </linearGradient>
+              <clipPath id="stellaClip2">
+                <circle cx="100" cy="100" r="95"/>
+              </clipPath>
+            </defs>
+            <circle cx="100" cy="100" r="95" fill="url(#stellaGrad2)"/>
+            <g clip-path="url(#stellaClip2)">
+              <path d="M157 44 A79 79 0 1 1 43 156 L157 44 Z" fill="#ffffff"/>
+              <path d="M58 88 Q62 108 82 114 Q62 120 58 140 Q54 120 34 114 Q54 108 58 88 Z" fill="#ffffff"/>
+              <path d="M84 126 Q87 141 102 144 Q87 147 84 162 Q81 147 66 144 Q81 141 84 126 Z" fill="#99a3ec"/>
+            </g>
+          </svg>
+          <div>
+            <h3 class="font-bold text-base">스텔라 플레이어</h3>
+            <p class="text-xs text-white/65">광고 없는 오프라인 로컬 음악 플레이어</p>
+          </div>
+        </div>
+
+        <button id="btn-install-pwa" class="hidden w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-sm font-semibold mb-3 transition">지금 앱으로 설치하기</button>
+
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10 space-y-2.5 mb-3">
+          <h3 class="text-sm font-semibold">음악 가져오기</h3>
+          <p class="text-xs text-white/65">파일은 기기 내부(IndexedDB)에 저장되어 와이파이/데이터 없이도 재생됩니다. 영상 파일(.mp4 등)은 썸네일을 자동으로 추출합니다.</p>
+          <div class="flex gap-2">
+            <button id="btn-settings-scan" class="flex-1 py-2.5 rounded-xl bg-indigo-500/80 text-xs font-semibold">폴더 스캔</button>
+            <button id="btn-settings-add" class="flex-1 py-2.5 rounded-xl bg-white text-[#241f42] text-xs font-semibold">파일 선택</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/25 border border-white/10 space-y-2 text-xs text-white/75 leading-relaxed">
+          <h3 class="text-sm font-semibold text-white">홈 화면에 앱으로 설치하는 법</h3>
+          <p>• <b class="text-white">안드로이드(Chrome):</b> 우측 상단 점 3개(⋮) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></p>
+          <p>• <b class="text-white">아이폰(Safari):</b> 하단 공유(□↑) → <b>홈 화면에 추가</b></p>
+        </div>
+      </section>
     </main>
 
-    <!-- 하단 5개 탭 내비게이션 -->
-    <nav class="shrink-0 flex items-center justify-around px-2 py-2 bg-black/30 backdrop-blur-md border-t border-white/10">
-      <button class="nav-btn active flex flex-col items-center gap-0.5 text-white/55 px-3 py-1 transition" data-tab="player">
-        <span class="nav-icon-wrap p-1.5 rounded-full transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></span>
+    <!-- 하단 네비게이션 탭 -->
+    <nav class="shrink-0 bg-black/35 backdrop-blur-md border-t border-white/10 px-2 pt-2 pb-3 flex items-center justify-around">
+      <button data-tab="player" class="nav-tab flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-white">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
         <span class="text-[10px] font-medium">재생</span>
       </button>
-      <button class="nav-btn flex flex-col items-center gap-0.5 text-white/55 px-3 py-1 transition" data-tab="library">
-        <span class="nav-icon-wrap p-1.5 rounded-full transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>
+      <button data-tab="library" class="nav-tab flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-white/55">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
         <span class="text-[10px] font-medium">보관함</span>
       </button>
-      <button class="nav-btn flex flex-col items-center gap-0.5 text-white/55 px-3 py-1 transition" data-tab="playlists">
-        <span class="nav-icon-wrap p-1.5 rounded-full transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg></span>
+      <button data-tab="playlists" class="nav-tab flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-white/55">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span class="text-[10px] font-medium">플레이리스트</span>
       </button>
-      <button class="nav-btn flex flex-col items-center gap-0.5 text-white/55 px-3 py-1 transition" data-tab="search">
-        <span class="nav-icon-wrap p-1.5 rounded-full transition"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></span>
+      <button data-tab="search" class="nav-tab flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-white/55">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
         <span class="text-[10px] font-medium">검색</span>
       </button>
-      <button class="nav-btn flex flex-col items-center gap-0.5 text-white/55 px-3 py-1 transition" data-tab="settings">
-        <span class="nav-icon-wrap p-1.5 rounded-full transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>
+      <button data-tab="settings" class="nav-tab flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-white/55">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
         <span class="text-[10px] font-medium">설정</span>
       </button>
     </nav>
-  </div>
 
-  <!-- 플레이리스트 추가 모달 -->
-  <div id="modal-add-pl" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-[#252042] border border-white/15 p-4 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold">플레이리스트에 추가</h3>
-          <p id="modal-add-pl-track-name" class="text-xs text-white/60 truncate max-w-[230px] mt-0.5"></p>
+    <!-- 숨김 파일 입력 -->
+    <input id="file-input" type="file" accept="audio/*,video/*" multiple class="hidden" />
+    <input id="folder-input" type="file" webkitdirectory directory multiple class="hidden" />
+
+    <!-- 모달: 플레이리스트 추가 -->
+    <div id="modal-add-pl" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end justify-center p-3">
+      <div class="w-full max-w-md bg-[#221d3b] border border-white/15 rounded-2xl p-4 max-h-[75vh] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm">플레이리스트에 추가</h3>
+          <button id="btn-close-add-pl" class="p-1 text-white/60 hover:text-white">✕</button>
         </div>
-        <button id="btn-close-add-pl" class="p-1.5 rounded-full text-white/60 hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="modal-pl-list" class="max-h-48 overflow-y-auto space-y-1.5"></div>
-      <div class="flex items-center gap-2 pt-1 border-t border-white/10">
-        <input id="input-quick-pl-name" type="text" placeholder="새 플레이리스트 이름" class="flex-1 bg-black/30 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/45 focus:outline-none">
-        <button id="btn-quick-create-pl" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-semibold shrink-0 transition">만들고 추가</button>
+        <div class="flex gap-2 mb-3">
+          <input id="modal-new-pl-name" type="text" placeholder="새 플레이리스트 이름" class="flex-1 px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-xs outline-none" />
+          <button id="btn-modal-create-pl" class="px-3 py-2 rounded-xl bg-indigo-500 text-xs font-semibold">만들고 추가</button>
+        </div>
+        <div id="modal-pl-list" class="overflow-y-auto space-y-1.5 no-scrollbar"></div>
       </div>
     </div>
-  </div>
 
-  <!-- 새 플레이리스트 생성 모달 -->
-  <div id="modal-new-pl" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-[#252042] border border-white/15 p-4 shadow-2xl space-y-3">
-      <h3 class="text-sm font-bold">새 플레이리스트 만들기</h3>
-      <input id="input-new-pl-name" type="text" placeholder="플레이리스트 이름을 입력하세요" class="w-full bg-black/30 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-white/45 focus:outline-none">
-      <div class="flex items-center gap-2 justify-end">
-        <button id="btn-cancel-new-pl" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">취소</button>
-        <button id="btn-confirm-new-pl" class="px-4 py-2 rounded-xl bg-indigo-500 text-xs font-semibold">생성</button>
+    <!-- 모달: 다음 곡 재생목록(대기열) -->
+    <div id="modal-queue" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end justify-center p-3">
+      <div class="w-full max-w-md bg-[#221d3b] border border-white/15 rounded-2xl p-4 max-h-[75vh] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-bold text-sm">재생목록 (다음 곡)</h3>
+            <p id="queue-subtitle" class="text-[11px] text-white/60">순서대로 재생</p>
+          </div>
+          <button id="btn-close-queue" class="p-1 text-white/60 hover:text-white">✕</button>
+        </div>
+        <div id="queue-list" class="overflow-y-auto space-y-1.5 no-scrollbar"></div>
       </div>
     </div>
+
+    <!-- 모달: 곡 정보 -->
+    <div id="modal-info" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#221d3b] border border-white/15 rounded-2xl p-4">
+        <h3 class="font-bold text-sm mb-3">곡 정보</h3>
+        <div id="info-content" class="text-xs text-white/80 space-y-1.5 break-all"></div>
+        <button id="btn-close-info" class="w-full mt-4 py-2 rounded-xl bg-white/15 text-xs font-semibold">닫기</button>
+      </div>
+    </div>
+
+    <!-- 모달: 새 플레이리스트 생성 -->
+    <div id="modal-new-pl" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#221d3b] border border-white/15 rounded-2xl p-4">
+        <h3 class="font-bold text-sm mb-3">새 플레이리스트</h3>
+        <input id="input-new-pl-name" type="text" placeholder="플레이리스트 이름을 입력하세요" class="w-full px-3 py-2.5 rounded-xl bg-black/30 border border-white/10 text-sm outline-none mb-3" />
+        <div class="flex gap-2">
+          <button id="btn-cancel-new-pl" class="flex-1 py-2 rounded-xl bg-white/10 text-xs">취소</button>
+          <button id="btn-confirm-new-pl" class="flex-1 py-2 rounded-xl bg-indigo-500 text-xs font-semibold">생성</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-black/80 border border-white/15 text-xs text-white shadow-xl whitespace-nowrap"></div>
   </div>
-
-  <!-- 토스트 메시지 -->
-  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-black/80 border border-white/15 text-xs font-medium text-white shadow-xl whitespace-nowrap max-w-[90vw] truncate"></div>
-
-  <!-- 숨겨진 파일 입력기 -->
-  <input id="file-input" type="file" accept="audio/*,video/*" multiple class="hidden">
-  <input id="folder-input" type="file" webkitdirectory directory multiple class="hidden">
-
-  <!-- 오디오 엘리먼트 -->
-  <audio id="audio-player" preload="metadata"></audio>
 
   <script>
-    // 스텔라 플레이어 SVG 로고
-    const STELLA_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full">
-      <defs>
-        <linearGradient id="stellaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#7c7ce0"/>
-          <stop offset="55%" stop-color="#9ca6eb"/>
-          <stop offset="100%" stop-color="#d2dcff"/>
-        </linearGradient>
-      </defs>
-      <circle cx="256" cy="256" r="248" fill="url(#stellaGrad)"/>
-      <path d="M398 118 A185 185 0 0 1 118 398 L210 306 L398 118 Z" fill="#ffffff"/>
-      <path d="M168 205 Q176 268 242 276 Q176 284 168 348 Q160 284 94 276 Q160 268 168 205 Z" fill="#ffffff"/>
-      <path d="M236 286 Q241 322 278 327 Q241 332 236 368 Q231 332 194 327 Q231 322 236 286 Z" fill="#8b96e5"/>
-    </svg>`;
-
     const DB_NAME = 'StellaPlayerDB';
     const DB_VERSION = 1;
     let db = null;
-
-    const audio = document.getElementById('audio-player');
-    const AUDIO_EXTS = ['mp3', 'm4a', 'wav', 'flac', 'ogg', 'aac', 'opus', 'wma'];
-    const VIDEO_EXTS = ['mp4', 'webm', 'mkv', 'mov'];
-    const MEDIA_EXTS = [...AUDIO_EXTS, ...VIDEO_EXTS];
+    const audio = new Audio();
+    audio.preload = 'metadata';
 
     const state = {
       tracks: [],
@@ -379,50 +397,32 @@
       shuffle: false,
       repeat: 'all', // 'all' | 'one' | 'off'
       currentObjectUrl: null,
-      deferredPrompt: null
+      deferredPrompt: null,
+      shuffledOrder: []
     };
 
-    // PWA Manifest, 아이콘, Service Worker 설정
-    function setupPWAManifest() {
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(STELLA_LOGO_SVG.replace('class="w-full h-full"', 'width="512" height="512"'));
-      document.getElementById('favicon-link').href = iconUrl;
-      document.getElementById('apple-touch-icon').href = iconUrl;
-      document.getElementById('logo-placeholder-box').innerHTML = STELLA_LOGO_SVG;
-      document.getElementById('settings-logo-box').innerHTML = STELLA_LOGO_SVG;
+    const AUDIO_VIDEO_EXT = /\.(mp3|m4a|wav|flac|ogg|aac|opus|wma|mp4|webm|mkv|mov)$/i;
 
-      const manifest = {
-        name: '스텔라 플레이어',
-        short_name: '스텔라 플레이어',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#231e3d',
-        theme_color: '#3a335c',
-        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      document.getElementById('manifest-link').href = URL.createObjectURL(blob);
-
-      if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        const swCode = `
-          const CACHE = 'stella-v1';
-          self.addEventListener('install', e => { self.skipWaiting(); });
-          self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
-          self.addEventListener('fetch', e => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              caches.open(CACHE).then(c => c.match(e.request).then(res => res || fetch(e.request).then(net => {
-                if (net && net.status === 200) c.put(e.request, net.clone());
-                return net;
-              }).catch(() => res)))
-            );
-          });
-        `;
-        const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      }
+    function normalizeKey(fileName, size) {
+      return `${String(fileName || '').normalize('NFC').trim().toLowerCase()}__${size || 0}`;
     }
 
-    // IndexedDB 유틸
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -432,61 +432,141 @@
           if (!d.objectStoreNames.contains('playlists')) d.createObjectStore('playlists', { keyPath: 'id' });
         };
         req.onsuccess = (e) => { db = e.target.result; resolve(db); };
-        req.onerror = (e) => reject(e.target.error);
+        req.onerror = () => reject(req.error);
       });
     }
+
     function dbGetAll(store) {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const tx = db.transaction(store, 'readonly');
         const req = tx.objectStore(store).getAll();
         req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
+        req.onerror = () => resolve([]);
       });
     }
+
     function dbPut(store, item) {
       return new Promise((resolve, reject) => {
         const tx = db.transaction(store, 'readwrite');
-        const req = tx.objectStore(store).put(item);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-    function dbDelete(store, id) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, 'readwrite');
-        const req = tx.objectStore(store).delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
+        tx.objectStore(store).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
       });
     }
 
-    // 공통 유틸
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    function dbDelete(store, id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
     }
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
-    }
+
     function getTrackById(id) {
       return state.tracks.find(t => t.id === id) || null;
     }
-    function getTrackKey(name, size) {
-      return `${(name || '').normalize('NFC').trim().toLowerCase()}__${size || 0}`;
+
+    function getPlaylistById(id) {
+      return state.playlists.find(p => p.id === id) || null;
     }
 
-    // 다이내믹 배경색 추출
+    function getOrderedPlaylistTracks(pl) {
+      if (!pl) return [];
+      const pinned = new Set(pl.pinnedTrackIds || []);
+      const valid = (pl.trackIds || []).map(getTrackById).filter(Boolean);
+      const top = valid.filter(t => pinned.has(t.id));
+      const rest = valid.filter(t => !pinned.has(t.id));
+      return [...top, ...rest];
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function rebuildShuffledQueue() {
+      const base = state.queue.length ? state.queue : state.tracks.map(t => t.id);
+      if (!state.shuffle) {
+        state.shuffledOrder = [];
+        return;
+      }
+      const others = base.filter(id => id !== state.currentTrackId);
+      state.shuffledOrder = state.currentTrackId
+        ? [state.currentTrackId, ...shuffleArray(others)]
+        : shuffleArray(base);
+    }
+
+    function getActiveQueue() {
+      const base = state.queue.length ? state.queue : state.tracks.map(t => t.id);
+      const validBase = base.filter(id => !!getTrackById(id));
+      if (!state.shuffle) return validBase;
+      const validShuffled = state.shuffledOrder.filter(id => validBase.includes(id));
+      if (validShuffled.length !== validBase.length) {
+        rebuildShuffledQueue();
+        return state.shuffledOrder.filter(id => validBase.includes(id));
+      }
+      return validShuffled;
+    }
+
+    function updateNextTrackPreview() {
+      const labelEl = document.getElementById('next-preview-label');
+      const titleEl = document.getElementById('next-preview-title');
+      if (!labelEl || !titleEl) return;
+
+      const q = getActiveQueue();
+      if (q.length <= 1) {
+        labelEl.textContent = state.shuffle ? '셔플' : '다음 곡';
+        titleEl.textContent = q.length === 1 ? '현재 곡 반복' : '없음';
+        return;
+      }
+
+      const idx = q.indexOf(state.currentTrackId);
+      const nextIdx = idx >= 0 && idx + 1 < q.length ? idx + 1 : 0;
+      const nextTrack = getTrackById(q[nextIdx]);
+      labelEl.textContent = state.shuffle ? '셔플 다음' : '다음 곡';
+      titleEl.textContent = nextTrack ? nextTrack.title : '-';
+    }
+
+    function updateMarquee() {
+      const el = document.getElementById('player-title');
+      if (!el) return;
+      el.classList.remove('marquee-animate');
+      requestAnimationFrame(() => {
+        if (el.scrollWidth > el.parentElement.clientWidth + 4) {
+          el.classList.add('marquee-animate');
+        }
+      });
+    }
+
+    function updateLikeUI() {
+      const t = getTrackById(state.currentTrackId);
+      const icon = document.getElementById('icon-like');
+      if (!icon) return;
+      if (t && t.liked) {
+        icon.setAttribute('fill', '#f472b6');
+        icon.setAttribute('stroke', '#f472b6');
+      } else {
+        icon.setAttribute('fill', 'none');
+        icon.setAttribute('stroke', 'currentColor');
+      }
+    }
+
     function applyDynamicTheme(dataUrl) {
-      const bg = document.getElementById('app-bg');
+      const setColors = (r, g, b) => {
+        const dark = (f) => `rgb(${Math.round(r * f)}, ${Math.round(g * f)}, ${Math.round(b * f)})`;
+        document.body.style.setProperty('--bg-top', dark(0.62));
+        document.body.style.setProperty('--bg-mid', dark(0.36));
+        document.body.style.setProperty('--bg-bot', dark(0.18));
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', dark(0.42));
+      };
       if (!dataUrl) {
-        bg.style.background = 'linear-gradient(165deg, #4b4276 0%, #2a2448 52%, #19162b 100%)';
+        setColors(96, 86, 168);
         return;
       }
       const img = new Image();
@@ -499,197 +579,15 @@
           const data = ctx.getImageData(0, 0, 24, 24).data;
           let r = 0, g = 0, b = 0, count = 0;
           for (let i = 0; i < data.length; i += 4) {
-            const br = (data[i] + data[i + 1] + data[i + 2]) / 3;
-            if (br > 25 && br < 235) {
-              r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
-            }
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
           }
-          if (count > 0) {
-            r = Math.round((r / count) * 0.72);
-            g = Math.round((g / count) * 0.72);
-            b = Math.round((b / count) * 0.72);
-            bg.style.background = `linear-gradient(165deg, rgb(${r},${g},${b}) 0%, rgb(${Math.max(18, r >> 1)},${Math.max(18, g >> 1)},${Math.max(24, b >> 1)}) 58%, #141221 100%)`;
-          }
-        } catch (_) {}
+          setColors(r / count, g / count, b / count);
+        } catch {
+          setColors(96, 86, 168);
+        }
       };
+      img.onerror = () => setColors(96, 86, 168);
       img.src = dataUrl;
-    }
-
-    // 영상 썸네일 캡처
-    function extractVideoThumbnail(file) {
-      return new Promise((resolve) => {
-        const url = URL.createObjectURL(file);
-        const video = document.createElement('video');
-        video.muted = true; video.playsInline = true; video.preload = 'metadata';
-        let done = false;
-        const finish = (val) => {
-          if (done) return;
-          done = true;
-          URL.revokeObjectURL(url);
-          resolve(val);
-        };
-        const timer = setTimeout(() => finish(null), 4000);
-        video.onloadedmetadata = () => {
-          video.currentTime = Math.min(1, (video.duration || 0) * 0.1);
-        };
-        video.onseeked = () => {
-          clearTimeout(timer);
-          try {
-            const canvas = document.createElement('canvas');
-            const size = 320;
-            canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const vw = video.videoWidth || size, vh = video.videoHeight || size;
-            const scale = Math.max(size / vw, size / vh);
-            const dw = vw * scale, dh = vh * scale;
-            ctx.drawImage(video, (size - dw) / 2, (size - dh) / 2, dw, dh);
-            finish(canvas.toDataURL('image/jpeg', 0.78));
-          } catch (_) { finish(null); }
-        };
-        video.onerror = () => { clearTimeout(timer); finish(null); };
-        video.src = url;
-      });
-    }
-
-    // MP3 내장 앨범 아트 추출 (ID3v2 APIC)
-    async function extractAudioCover(file) {
-      try {
-        const slice = await file.slice(0, 512 * 1024).arrayBuffer();
-        const bytes = new Uint8Array(slice);
-        if (bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return null;
-        let offset = 10;
-        const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
-        const limit = Math.min(bytes.length, 10 + tagSize);
-        while (offset + 10 < limit) {
-          const frameId = String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
-          if (frameId === '\0\0\0\0') break;
-          const size = (bytes[offset + 4] << 24) | (bytes[offset + 5] << 16) | (bytes[offset + 6] << 8) | bytes[offset + 7];
-          if (size <= 0 || offset + 10 + size > bytes.length) break;
-          if (frameId === 'APIC') {
-            let p = offset + 10;
-            const enc = bytes[p++];
-            let mime = '';
-            while (p < bytes.length && bytes[p] !== 0) mime += String.fromCharCode(bytes[p++]);
-            p++; // null
-            p++; // pic type
-            if (enc === 1 || enc === 2) {
-              while (p + 1 < bytes.length && !(bytes[p] === 0 && bytes[p + 1] === 0)) p += 2;
-              p += 2;
-            } else {
-              while (p < bytes.length && bytes[p] !== 0) p++;
-              p++;
-            }
-            const imgData = bytes.slice(p, offset + 10 + size);
-            if (imgData.length > 0) {
-              const blob = new Blob([imgData], { type: mime || 'image/jpeg' });
-              return await new Promise(res => {
-                const fr = new FileReader();
-                fr.onload = () => res(fr.result);
-                fr.onerror = () => res(null);
-                fr.readAsDataURL(blob);
-              });
-            }
-          }
-          offset += 10 + size;
-        }
-      } catch (_) {}
-      return null;
-    }
-
-    // 파일 일괄 추가 (중복 방지 + 썸네일 추출)
-    async function handleAudioFiles(fileList) {
-      const files = Array.from(fileList || []).filter(f => {
-        const ext = (f.name.split('.').pop() || '').toLowerCase();
-        return MEDIA_EXTS.includes(ext) || (f.type && (f.type.startsWith('audio/') || f.type.startsWith('video/')));
-      });
-      if (files.length === 0) return showToast('지원되는 음악/영상 파일이 없습니다.');
-
-      const existingKeys = new Set(state.tracks.map(t => getTrackKey(t.fileName || t.title, t.fileSize)));
-      let added = 0, skipped = 0;
-
-      showToast(`${files.length}개 파일 확인 중...`);
-
-      for (const file of files) {
-        const normName = file.name.normalize('NFC');
-        const key = getTrackKey(normName, file.size);
-        if (existingKeys.has(key)) { skipped++; continue; }
-        existingKeys.add(key);
-
-        const baseName = normName.replace(/\.[^/.]+$/, '');
-        const ext = (normName.split('.').pop() || '').toLowerCase();
-        let coverDataUrl = null;
-        if (VIDEO_EXTS.includes(ext) || (file.type && file.type.startsWith('video/'))) {
-          coverDataUrl = await extractVideoThumbnail(file);
-        } else if (ext === 'mp3') {
-          coverDataUrl = await extractAudioCover(file);
-        }
-
-        const track = {
-          id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          title: baseName,
-          artist: '로컬 파일',
-          album: '스텔라 플레이어',
-          fileName: normName,
-          fileSize: file.size,
-          blob: file,
-          coverDataUrl,
-          liked: false,
-          addedAt: Date.now()
-        };
-        await dbPut('tracks', track);
-        state.tracks.push(track);
-        added++;
-      }
-
-      if (!state.currentTrackId && state.tracks.length > 0) {
-        loadTrack(state.tracks[0].id, false);
-      }
-
-      renderLibrary();
-      renderGlobalSearch();
-      if (added > 0) showToast(`${added}곡 추가 완료${skipped > 0 ? ` (중복 ${skipped}곡 제외)` : ''}`);
-      else showToast(`모두 이미 보관함에 있는 곡입니다. (${skipped}곡)`);
-    }
-
-    // 폴더 자동 스캔
-    async function collectFilesFromDirHandle(dirHandle, out = []) {
-      for await (const entry of dirHandle.values()) {
-        if (entry.kind === 'file') {
-          const ext = (entry.name.split('.').pop() || '').toLowerCase();
-          if (MEDIA_EXTS.includes(ext)) out.push(await entry.getFile());
-        } else if (entry.kind === 'directory') {
-          await collectFilesFromDirHandle(entry, out);
-        }
-      }
-      return out;
-    }
-    async function scanMusicFolder() {
-      if (window.showDirectoryPicker) {
-        try {
-          const dir = await window.showDirectoryPicker();
-          const files = await collectFilesFromDirHandle(dir);
-          await handleAudioFiles(files);
-        } catch (err) {
-          if (err && err.name !== 'AbortError') document.getElementById('folder-input').click();
-        }
-      } else {
-        document.getElementById('folder-input').click();
-      }
-    }
-
-    // 마키 업데이트
-    function updateMarquee() {
-      const el = document.getElementById('player-title');
-      el.classList.remove('marquee-active');
-      if (el.scrollWidth > el.parentElement.clientWidth) {
-        el.classList.add('marquee-active');
-      }
-    }
-
-    function updateLikeUI(liked) {
-      const icon = document.getElementById('icon-like');
-      icon.setAttribute('fill', liked ? '#fb7185' : 'none');
-      icon.setAttribute('stroke', liked ? '#fb7185' : 'currentColor');
     }
 
     function updateMediaSession(track) {
@@ -699,13 +597,13 @@
           title: track.title,
           artist: track.artist || '스텔라 플레이어',
           album: track.album || '로컬 보관함',
-          artwork: track.coverDataUrl ? [{ src: track.coverDataUrl, sizes: '512x512', type: 'image/jpeg' }] : []
+          artwork: track.cover ? [{ src: track.cover, sizes: '256x256', type: 'image/jpeg' }] : []
         });
-        navigator.mediaSession.setActionHandler('play', () => audio.play());
+        navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
         navigator.mediaSession.setActionHandler('pause', () => audio.pause());
         navigator.mediaSession.setActionHandler('previoustrack', playPrev);
         navigator.mediaSession.setActionHandler('nexttrack', playNext);
-      } catch (_) {}
+      } catch {}
     }
 
     function loadTrack(trackId, autoPlay = true) {
@@ -713,216 +611,198 @@
       if (!track) return;
       state.currentTrackId = track.id;
 
-      if (state.currentObjectUrl) URL.revokeObjectURL(state.currentObjectUrl);
-      state.currentObjectUrl = URL.createObjectURL(track.blob);
-      audio.src = state.currentObjectUrl;
+      if (state.currentObjectUrl) {
+        URL.revokeObjectURL(state.currentObjectUrl);
+        state.currentObjectUrl = null;
+      }
+      if (track.blob) {
+        state.currentObjectUrl = URL.createObjectURL(track.blob);
+        audio.src = state.currentObjectUrl;
+      }
 
       document.getElementById('player-title').textContent = track.title;
-      document.getElementById('player-artist').textContent = track.artist || '로컬 파일';
+      document.getElementById('player-artist').textContent = track.artist || '알 수 없는 아티스트';
       document.getElementById('player-album').textContent = track.album || '로컬 보관함';
-      updateMarquee();
-      updateLikeUI(!!track.liked);
 
-      const img = document.getElementById('player-cover-img');
-      const ph = document.getElementById('player-cover-placeholder');
-      if (track.coverDataUrl) {
-        img.src = track.coverDataUrl;
-        img.classList.remove('hidden');
-        ph.classList.add('hidden');
+      const coverEl = document.getElementById('player-cover');
+      const phEl = document.getElementById('player-cover-placeholder');
+      if (track.cover) {
+        coverEl.src = track.cover;
+        coverEl.classList.remove('hidden');
+        phEl.classList.add('hidden');
       } else {
-        img.classList.add('hidden');
-        ph.classList.remove('hidden');
+        coverEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
       }
-      applyDynamicTheme(track.coverDataUrl);
-      updateMediaSession(track);
 
+      applyDynamicTheme(track.cover);
+      updateMarquee();
+      updateLikeUI();
+      updateMediaSession(track);
+      updateNextTrackPreview();
       if (autoPlay) audio.play().catch(() => {});
       renderLibrary();
       if (state.activePlaylistId) renderPlaylistDetail();
+      if (!document.getElementById('modal-queue').classList.contains('hidden')) renderQueueModal();
     }
 
-    function getActiveQueue() {
-      return state.queue.length > 0 ? state.queue : state.tracks.map(t => t.id);
-    }
     function playNext() {
       const q = getActiveQueue();
-      if (q.length === 0) return;
-      if (state.repeat === 'one') { audio.currentTime = 0; audio.play().catch(() => {}); return; }
-      if (state.shuffle && q.length > 1) {
-        const choices = q.filter(id => id !== state.currentTrackId);
-        return loadTrack(choices[Math.floor(Math.random() * choices.length)], true);
+      if (!q.length) return;
+      const idx = q.indexOf(state.currentTrackId);
+      if (idx >= 0 && idx + 1 < q.length) {
+        loadTrack(q[idx + 1], true);
+      } else if (state.repeat === 'all' || state.shuffle) {
+        loadTrack(q[0], true);
       }
-      const idx = q.indexOf(state.currentTrackId);
-      if (idx + 1 < q.length) loadTrack(q[idx + 1], true);
-      else if (state.repeat === 'all') loadTrack(q[0], true);
     }
+
     function playPrev() {
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+      }
       const q = getActiveQueue();
-      if (q.length === 0) return;
-      if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+      if (!q.length) return;
       const idx = q.indexOf(state.currentTrackId);
-      const prevIdx = (idx - 1 + q.length) % q.length;
+      const prevIdx = idx > 0 ? idx - 1 : q.length - 1;
       loadTrack(q[prevIdx], true);
     }
 
-    // 탭 전환
+    // 영상 썸네일 추출
+    function extractVideoThumbnail(file) {
+      return new Promise((resolve) => {
+        try {
+          const video = document.createElement('video');
+          const url = URL.createObjectURL(file);
+          video.src = url;
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          const cleanup = (res) => { URL.revokeObjectURL(url); resolve(res); };
+          video.onloadedmetadata = () => {
+            video.currentTime = Math.min(1, (video.duration || 2) * 0.1);
+          };
+          video.onseeked = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const w = 320, h = Math.round((video.videoHeight / (video.videoWidth || 1)) * w) || 320;
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+              cleanup(canvas.toDataURL('image/jpeg', 0.78));
+            } catch { cleanup(null); }
+          };
+          video.onerror = () => cleanup(null);
+          setTimeout(() => cleanup(null), 4000);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function handleAudioFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f =>
+        f.type.startsWith('audio/') || f.type.startsWith('video/') || AUDIO_VIDEO_EXT.test(f.name)
+      );
+      if (!files.length) {
+        showToast('지원되는 음악/영상 파일이 없습니다.');
+        return;
+      }
+      const existingKeys = new Set(state.tracks.map(t => normalizeKey(t.fileName, t.size)));
+      let added = 0;
+
+      showToast(`${files.length}개 파일 확인 중...`);
+      for (const file of files) {
+        const key = normalizeKey(file.name, file.size);
+        if (existingKeys.has(key)) continue;
+        existingKeys.add(key);
+
+        const baseName = file.name.replace(/\.[^/.]+$/, '').normalize('NFC');
+        let title = baseName, artist = '로컬 파일';
+        if (baseName.includes(' - ')) {
+          const parts = baseName.split(' - ');
+          artist = parts[0].trim();
+          title = parts.slice(1).join(' - ').trim();
+        }
+
+        let cover = null;
+        if (file.type.startsWith('video/') || /\.(mp4|webm|mkv|mov)$/i.test(file.name)) {
+          cover = await extractVideoThumbnail(file);
+        }
+
+        const track = {
+          id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+          title, artist, album: '로컬 보관함',
+          fileName: file.name.normalize('NFC'),
+          size: file.size || 0,
+          blob: file,
+          cover,
+          liked: false,
+          addedAt: Date.now()
+        };
+        await dbPut('tracks', track);
+        state.tracks.push(track);
+        added++;
+      }
+
+      state.queue = state.tracks.map(t => t.id);
+      if (state.shuffle) rebuildShuffledQueue();
+      renderLibrary();
+      updateNextTrackPreview();
+      if (!state.currentTrackId && state.tracks.length > 0) {
+        loadTrack(state.tracks[0].id, false);
+      }
+      showToast(added > 0 ? `${added}곡이 보관함에 추가되었습니다.` : '새로 추가할 곡이 없습니다(중복 제외).');
+    }
+
+    async function collectFilesFromDirHandle(dirHandle, out = []) {
+      for await (const entry of dirHandle.values()) {
+        if (entry.kind === 'file') {
+          const file = await entry.getFile();
+          if (file.type.startsWith('audio/') || file.type.startsWith('video/') || AUDIO_VIDEO_EXT.test(file.name)) {
+            out.push(file);
+          }
+        } else if (entry.kind === 'directory') {
+          await collectFilesFromDirHandle(entry, out);
+        }
+      }
+      return out;
+    }
+
+    async function scanFolder() {
+      if (window.showDirectoryPicker) {
+        try {
+          const dir = await window.showDirectoryPicker();
+          const files = await collectFilesFromDirHandle(dir);
+          await handleAudioFiles(files);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      document.getElementById('folder-input').click();
+    }
+
     function switchTab(tab) {
       ['player', 'library', 'playlists', 'playlist-detail', 'search', 'settings'].forEach(id => {
-        document.getElementById(`view-${id}`).classList.add('hidden');
-        document.getElementById(`view-${id}`).classList.remove('flex');
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tab);
       });
-      const target = document.getElementById(`view-${tab}`);
-      target.classList.remove('hidden');
-      target.classList.add('flex');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab || (tab === 'playlist-detail' && btn.dataset.tab === 'playlists'));
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab || (tab === 'playlist-detail' && btn.dataset.tab === 'playlists');
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-white/55', !active);
       });
       if (tab === 'library') renderLibrary();
       if (tab === 'playlists') renderPlaylists();
       if (tab === 'search') renderGlobalSearch();
+      if (tab === 'player') updateMarquee();
     }
 
-    // 트랙 행 생성
-    function createTrackRow(track, options = {}) {
-      const { playlistId = null, isPinned = false, onPlay = null, selectable = false } = options;
-      const row = document.createElement('div');
-      const isCurrent = track.id === state.currentTrackId;
-      const isSelected = selectable && state.selectedTrackIds.has(track.id);
-      row.className = `flex items-center gap-3 p-2.5 rounded-xl transition ${isSelected ? 'bg-indigo-500/35 border border-indigo-300/60' : isPinned ? 'bg-white/15 border border-white/25' : 'bg-black/20 hover:bg-black/30 border border-transparent'} ${isCurrent && !selectable ? 'ring-1 ring-white/50' : ''}`;
-
-      if (selectable) {
-        const chk = document.createElement('div');
-        chk.className = `w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition cursor-pointer ${isSelected ? 'bg-indigo-400 border-indigo-300 text-white' : 'border-white/50 bg-black/20'}`;
-        chk.innerHTML = isSelected ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : '';
-        row.appendChild(chk);
-      }
-
-      const thumb = document.createElement('div');
-      thumb.className = 'w-11 h-11 rounded-lg overflow-hidden bg-white/15 shrink-0 flex items-center justify-center cursor-pointer';
-      thumb.innerHTML = track.coverDataUrl
-        ? `<img src="${track.coverDataUrl}" class="w-full h-full object-cover">`
-        : `<svg class="w-5 h-5 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
-
-      const info = document.createElement('div');
-      info.className = 'flex-1 min-w-0 cursor-pointer';
-      info.innerHTML = `
-        <div class="flex items-center gap-1.5">
-          ${isPinned ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/25 font-bold shrink-0">고정</span>' : ''}
-          <p class="text-sm font-semibold truncate text-white">${track.title}</p>
-        </div>
-        <p class="text-xs text-white/60 truncate mt-0.5">${track.artist || '로컬 파일'}</p>
-      `;
-
-      const toggleSelect = () => {
-        if (state.selectedTrackIds.has(track.id)) state.selectedTrackIds.delete(track.id);
-        else state.selectedTrackIds.add(track.id);
-        updateBulkBar();
-        renderLibrary();
-      };
-
-      const playHandler = () => {
-        if (selectable) return toggleSelect();
-        if (onPlay) onPlay();
-        else { state.queue = state.tracks.map(t => t.id); loadTrack(track.id, true); }
-        switchTab('player');
-      };
-
-      row.addEventListener('click', (e) => {
-        if (selectable && !e.target.closest('button')) toggleSelect();
-      });
-      thumb.addEventListener('click', (e) => { e.stopPropagation(); playHandler(); });
-      info.addEventListener('click', (e) => { e.stopPropagation(); playHandler(); });
-
-      row.appendChild(thumb);
-      row.appendChild(info);
-
-      if (!selectable) {
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-0.5 shrink-0';
-
-        if (playlistId) {
-          const pinBtn = document.createElement('button');
-          pinBtn.className = `p-2 rounded-full transition active:scale-90 ${isPinned ? 'text-amber-300 bg-white/15' : 'text-white/55 hover:text-white'}`;
-          pinBtn.title = isPinned ? '고정 해제' : '최상단 고정';
-          pinBtn.innerHTML = `<svg class="w-4 h-4" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 17v5m5-10l-1.5-1.5V5a1 1 0 00-1-1h-5a1 1 0 00-1 1v5.5L7 12v2h10v-2z"/></svg>`;
-          pinBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePinTrack(playlistId, track.id); });
-          actions.appendChild(pinBtn);
-        }
-
-        const addBtn = document.createElement('button');
-        addBtn.className = 'p-2 rounded-full text-white/75 hover:text-white hover:bg-white/15 active:scale-90 transition';
-        addBtn.title = '플레이리스트에 추가';
-        addBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>`;
-        addBtn.addEventListener('click', (e) => { e.stopPropagation(); openAddToPlaylistModal(track.id); });
-        actions.appendChild(addBtn);
-
-        if (playlistId) {
-          const rmBtn = document.createElement('button');
-          rmBtn.className = 'p-2 rounded-full text-white/45 hover:text-red-300 active:scale-90 transition';
-          rmBtn.title = '플레이리스트에서 제거';
-          rmBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
-          rmBtn.addEventListener('click', (e) => { e.stopPropagation(); removeTrackFromPlaylist(playlistId, track.id); });
-          actions.appendChild(rmBtn);
-        } else {
-          const delBtn = document.createElement('button');
-          delBtn.className = 'p-2 rounded-full text-white/45 hover:text-red-300 active:scale-90 transition';
-          delBtn.title = '보관함에서 삭제';
-          delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
-          delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteTrackFromLibrary(track.id); });
-          actions.appendChild(delBtn);
-        }
-
-        row.appendChild(actions);
-      }
-      return row;
-    }
-
-    // 다중 선택 바 업데이트
-    function updateBulkBar() {
-      const bar = document.getElementById('library-bulk-bar');
-      const toggleBtn = document.getElementById('btn-toggle-select');
-      const label = document.getElementById('selected-count-label');
-      const selectAllBtn = document.getElementById('btn-select-all');
-      bar.classList.toggle('hidden', !state.selectionMode);
-      bar.classList.toggle('flex', state.selectionMode);
-      toggleBtn.textContent = state.selectionMode ? '완료' : '선택';
-      toggleBtn.classList.toggle('bg-indigo-500/60', state.selectionMode);
-      label.textContent = `${state.selectedTrackIds.size}곡 선택됨`;
-
-      const q = document.getElementById('library-search').value.trim().toLowerCase();
-      const visible = state.tracks.filter(t => !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q));
-      const allSelected = visible.length > 0 && visible.every(t => state.selectedTrackIds.has(t.id));
-      selectAllBtn.textContent = allSelected ? '전체 해제' : '전체 선택';
-    }
-
-    // 보관함 렌더링
-    function renderLibrary() {
-      const list = document.getElementById('library-list');
-      const q = document.getElementById('library-search').value.trim().toLowerCase();
-      document.getElementById('library-count').textContent = `${state.tracks.length}곡`;
-      const filtered = state.tracks.filter(t => !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q));
-      list.innerHTML = '';
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="text-center py-12 text-white/50 text-xs">${state.tracks.length === 0 ? '상단 [폴더 스캔] 또는 [+ 추가]로 음악을 불러오세요.' : '검색 결과가 없습니다.'}</div>`;
-      } else {
-        filtered.forEach(track => {
-          list.appendChild(createTrackRow(track, {
-            selectable: state.selectionMode,
-            onPlay: () => { state.queue = filtered.map(t => t.id); loadTrack(track.id, true); }
-          }));
-        });
-      }
-      updateBulkBar();
-    }
-
-    // 삭제 기능
-    async function deleteTrackFromLibrary(trackId) {
+    async function deleteTrack(trackId) {
       await dbDelete('tracks', trackId);
       state.tracks = state.tracks.filter(t => t.id !== trackId);
       state.queue = state.queue.filter(id => id !== trackId);
       for (const pl of state.playlists) {
-        pl.trackIds = pl.trackIds.filter(id => id !== trackId);
+        pl.trackIds = (pl.trackIds || []).filter(id => id !== trackId);
         pl.pinnedTrackIds = (pl.pinnedTrackIds || []).filter(id => id !== trackId);
         await dbPut('playlists', pl);
       }
@@ -930,211 +810,426 @@
         audio.pause();
         state.currentTrackId = null;
         if (state.tracks.length > 0) loadTrack(state.tracks[0].id, false);
-        else resetPlayerUI();
+        else {
+          document.getElementById('player-title').textContent = '재생 중인 곡 없음';
+          document.getElementById('player-artist').textContent = '스텔라 플레이어';
+          updateNextTrackPreview();
+        }
       }
       renderLibrary();
       renderGlobalSearch();
       if (state.activePlaylistId) renderPlaylistDetail();
-      showToast('보관함에서 삭제되었습니다.');
+      showToast('곡이 삭제되었습니다.');
     }
 
     async function deleteSelectedTracks() {
       const ids = Array.from(state.selectedTrackIds);
-      if (ids.length === 0) return showToast('선택된 곡이 없습니다.');
-      for (const id of ids) await dbDelete('tracks', id);
+      if (!ids.length) return;
+      for (const id of ids) {
+        await dbDelete('tracks', id);
+      }
       const idSet = new Set(ids);
       state.tracks = state.tracks.filter(t => !idSet.has(t.id));
       state.queue = state.queue.filter(id => !idSet.has(id));
       for (const pl of state.playlists) {
-        pl.trackIds = pl.trackIds.filter(id => !idSet.has(id));
+        pl.trackIds = (pl.trackIds || []).filter(id => !idSet.has(id));
         pl.pinnedTrackIds = (pl.pinnedTrackIds || []).filter(id => !idSet.has(id));
         await dbPut('playlists', pl);
       }
-      if (state.currentTrackId && idSet.has(state.currentTrackId)) {
-        audio.pause();
-        state.currentTrackId = null;
-        if (state.tracks.length > 0) loadTrack(state.tracks[0].id, false);
-        else resetPlayerUI();
-      }
       state.selectedTrackIds.clear();
       state.selectionMode = false;
+      updateBulkBar();
       renderLibrary();
-      renderGlobalSearch();
-      if (state.activePlaylistId) renderPlaylistDetail();
+      updateNextTrackPreview();
       showToast(`${ids.length}곡이 삭제되었습니다.`);
     }
 
-    function resetPlayerUI() {
-      if (state.currentObjectUrl) { URL.revokeObjectURL(state.currentObjectUrl); state.currentObjectUrl = null; }
-      audio.removeAttribute('src'); audio.load();
-      document.getElementById('player-title').textContent = '재생 중인 곡 없음';
-      document.getElementById('player-artist').textContent = '스텔라 플레이어';
-      document.getElementById('player-album').textContent = '로컬 보관함';
-      document.getElementById('player-cover-img').classList.add('hidden');
-      document.getElementById('player-cover-placeholder').classList.remove('hidden');
-      document.getElementById('time-current').textContent = '0:00';
-      document.getElementById('time-total').textContent = '0:00';
-      document.getElementById('seek-bar').value = 0;
-      applyDynamicTheme(null);
+    function updateBulkBar() {
+      const bar = document.getElementById('library-bulk-bar');
+      const cnt = document.getElementById('selected-count');
+      const toggleBtn = document.getElementById('btn-toggle-select');
+      if (!bar || !cnt || !toggleBtn) return;
+      if (state.selectionMode) {
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+        cnt.textContent = `${state.selectedTrackIds.size}곡 선택됨`;
+        toggleBtn.textContent = '취소';
+      } else {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        toggleBtn.textContent = '선택';
+      }
     }
 
-    // 플레이리스트 렌더링
+    function createTrackRow(track, options = {}) {
+      const { playlistId = null, isPinned = false, onPlay = null, selectable = false } = options;
+      const row = document.createElement('div');
+      const isCurrent = track.id === state.currentTrackId;
+      const isSelected = selectable && state.selectedTrackIds.has(track.id);
+      row.className = `flex items-center gap-3 p-2.5 rounded-xl transition ${
+        isSelected
+          ? 'bg-indigo-500/35 border border-indigo-300/60'
+          : isPinned
+            ? 'bg-white/15 border border-white/25'
+            : 'bg-black/20 hover:bg-black/30 border border-transparent'
+      } ${isCurrent && !selectable ? 'ring-1 ring-white/50' : ''}`;
+
+      if (selectable) {
+        const chk = document.createElement('div');
+        chk.className = `w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer ${
+          isSelected ? 'bg-indigo-400 border-indigo-300 text-white' : 'border-white/50 bg-black/20'
+        }`;
+        chk.innerHTML = isSelected ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+        row.appendChild(chk);
+      }
+
+      const thumb = document.createElement('div');
+      thumb.className = 'w-11 h-11 rounded-lg overflow-hidden bg-white/10 shrink-0 flex items-center justify-center text-sm';
+      if (track.cover) thumb.innerHTML = `<img src="${track.cover}" class="w-full h-full object-cover" />`;
+      else thumb.textContent = '♪';
+
+      const info = document.createElement('div');
+      info.className = 'flex-1 min-w-0 cursor-pointer';
+      info.innerHTML = `
+        <p class="text-sm font-medium truncate ${isCurrent ? 'text-amber-300' : 'text-white'}">${isPinned ? '📌 ' : ''}${track.title}</p>
+        <p class="text-xs text-white/55 truncate">${track.artist || '로컬 파일'}</p>
+      `;
+
+      row.onclick = () => {
+        if (selectable) {
+          if (state.selectedTrackIds.has(track.id)) state.selectedTrackIds.delete(track.id);
+          else state.selectedTrackIds.add(track.id);
+          updateBulkBar();
+          renderLibrary();
+        } else {
+          if (onPlay) onPlay();
+          else {
+            state.queue = state.tracks.map(t => t.id);
+            if (state.shuffle) rebuildShuffledQueue();
+            loadTrack(track.id, true);
+            switchTab('player');
+          }
+        }
+      };
+
+      row.appendChild(thumb);
+      row.appendChild(info);
+
+      if (!selectable) {
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        if (playlistId) {
+          const pinBtn = document.createElement('button');
+          pinBtn.className = `p-1.5 rounded-lg ${isPinned ? 'text-amber-300 bg-white/10' : 'text-white/55 hover:text-white'}`;
+          pinBtn.title = isPinned ? '고정 해제' : '최상단 고정';
+          pinBtn.textContent = '📌';
+          pinBtn.onclick = async (e) => {
+            e.stopPropagation();
+            const pl = getPlaylistById(playlistId);
+            if (!pl) return;
+            pl.pinnedTrackIds = pl.pinnedTrackIds || [];
+            if (pl.pinnedTrackIds.includes(track.id)) pl.pinnedTrackIds = pl.pinnedTrackIds.filter(id => id !== track.id);
+            else pl.pinnedTrackIds.push(track.id);
+            await dbPut('playlists', pl);
+            renderPlaylistDetail();
+          };
+          actions.appendChild(pinBtn);
+        }
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'p-1.5 rounded-lg text-white/75 hover:bg-white/15 hover:text-white';
+        addBtn.title = '플레이리스트에 추가';
+        addBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>';
+        addBtn.onclick = (e) => {
+          e.stopPropagation();
+          openAddToPlaylistModal([track.id]);
+        };
+        actions.appendChild(addBtn);
+
+        if (playlistId) {
+          const rmBtn = document.createElement('button');
+          rmBtn.className = 'p-1.5 rounded-lg text-rose-300/80 hover:bg-rose-500/20';
+          rmBtn.title = '플레이리스트에서 빼기';
+          rmBtn.textContent = '✕';
+          rmBtn.onclick = async (e) => {
+            e.stopPropagation();
+            const pl = getPlaylistById(playlistId);
+            if (!pl) return;
+            pl.trackIds = (pl.trackIds || []).filter(id => id !== track.id);
+            pl.pinnedTrackIds = (pl.pinnedTrackIds || []).filter(id => id !== track.id);
+            await dbPut('playlists', pl);
+            renderPlaylistDetail();
+          };
+          actions.appendChild(rmBtn);
+        } else {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'p-1.5 rounded-lg text-rose-300/80 hover:bg-rose-500/20';
+          delBtn.title = '보관함에서 삭제';
+          delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteTrack(track.id);
+          };
+          actions.appendChild(delBtn);
+        }
+
+        row.appendChild(actions);
+      }
+
+      return row;
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById('library-list');
+      const countEl = document.getElementById('library-count');
+      const q = (document.getElementById('library-search').value || '').trim().toLowerCase();
+      if (!list) return;
+      countEl.textContent = `${state.tracks.length}곡 저장됨`;
+      list.innerHTML = '';
+
+      const filtered = state.tracks.filter(t =>
+        !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        list.innerHTML = '<p class="text-center text-xs text-white/45 py-12">저장된 곡이 없습니다.<br>상단의 [폴더 스캔] 또는 [음악 추가]를 눌러주세요.</p>';
+        return;
+      }
+      filtered.forEach(t => list.appendChild(createTrackRow(t, { selectable: state.selectionMode })));
+    }
+
     function renderPlaylists() {
-      const box = document.getElementById('playlists-grid');
-      box.innerHTML = '';
-      if (state.playlists.length === 0) {
-        box.innerHTML = `<div class="text-center py-12 text-white/50 text-xs">상단 [+ 새 목록] 버튼으로 플레이리스트를 만들어보세요.</div>`;
+      const grid = document.getElementById('playlists-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      if (!state.playlists.length) {
+        grid.innerHTML = '<p class="text-center text-xs text-white/45 py-12">아직 만든 플레이리스트가 없습니다.</p>';
         return;
       }
       state.playlists.forEach(pl => {
         const card = document.createElement('div');
-        card.className = 'flex items-center gap-3 p-3 rounded-2xl bg-black/25 hover:bg-black/35 border border-white/10 cursor-pointer active:scale-[0.99] transition';
-        const firstTrack = getTrackById(pl.trackIds[0]);
+        card.className = 'flex items-center justify-between p-3.5 rounded-2xl bg-black/25 hover:bg-black/35 border border-white/10 cursor-pointer transition';
         card.innerHTML = `
-          <div class="w-12 h-12 rounded-xl overflow-hidden bg-white/15 shrink-0 flex items-center justify-center">
-            ${firstTrack && firstTrack.coverDataUrl
-              ? `<img src="${firstTrack.coverDataUrl}" class="w-full h-full object-cover">`
-              : `<svg class="w-6 h-6 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg>`}
+          <div class="min-w-0">
+            <h3 class="font-semibold text-sm truncate">${pl.name}</h3>
+            <p class="text-xs text-white/55 mt-0.5">${(pl.trackIds || []).length}곡</p>
           </div>
-          <div class="flex-1 min-w-0">
-            <p class="font-semibold text-sm truncate">${pl.name}</p>
-            <p class="text-xs text-white/60 mt-0.5">${pl.trackIds.length}곡</p>
-          </div>
-          <svg class="w-5 h-5 text-white/40 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          <svg class="w-4 h-4 text-white/50 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         `;
-        card.addEventListener('click', () => {
+        card.onclick = () => {
           state.activePlaylistId = pl.id;
-          document.getElementById('pl-detail-search').value = '';
           renderPlaylistDetail();
           switchTab('playlist-detail');
-        });
-        box.appendChild(card);
+        };
+        grid.appendChild(card);
       });
-    }
-
-    function getSortedPlaylistTracks(pl) {
-      const pinned = new Set(pl.pinnedTrackIds || []);
-      const tracks = pl.trackIds.map(id => getTrackById(id)).filter(Boolean);
-      const pinnedList = tracks.filter(t => pinned.has(t.id));
-      const normalList = tracks.filter(t => !pinned.has(t.id));
-      return [...pinnedList, ...normalList];
     }
 
     function renderPlaylistDetail() {
-      const pl = state.playlists.find(p => p.id === state.activePlaylistId);
+      const pl = getPlaylistById(state.activePlaylistId);
       if (!pl) return switchTab('playlists');
       document.getElementById('pl-detail-title').textContent = pl.name;
-      const pinnedSet = new Set(pl.pinnedTrackIds || []);
-      const sorted = getSortedPlaylistTracks(pl);
-      document.getElementById('pl-detail-count').textContent = `${sorted.length}곡`;
+      const ordered = getOrderedPlaylistTracks(pl);
+      document.getElementById('pl-detail-count').textContent = `${ordered.length}곡`;
 
-      const q = document.getElementById('pl-detail-search').value.trim().toLowerCase();
-      const filtered = sorted.filter(t => !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q));
+      const q = (document.getElementById('pl-detail-search').value || '').trim().toLowerCase();
+      const filtered = ordered.filter(t =>
+        !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q)
+      );
       const list = document.getElementById('pl-detail-list');
       list.innerHTML = '';
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="text-center py-12 text-white/50 text-xs">${sorted.length === 0 ? '보관함에서 곡 옆 + 버튼을 눌러 추가하세요.' : '검색 결과가 없습니다.'}</div>`;
+      if (!filtered.length) {
+        list.innerHTML = '<p class="text-center text-xs text-white/45 py-10">표시할 곡이 없습니다.</p>';
         return;
       }
-      filtered.forEach(track => {
-        list.appendChild(createTrackRow(track, {
-          playlistId: pl.id,
-          isPinned: pinnedSet.has(track.id),
-          onPlay: () => { state.queue = filtered.map(t => t.id); loadTrack(track.id, true); }
-        }));
-      });
+      const pinned = new Set(pl.pinnedTrackIds || []);
+      filtered.forEach(t => list.appendChild(createTrackRow(t, {
+        playlistId: pl.id,
+        isPinned: pinned.has(t.id),
+        onPlay: () => {
+          state.queue = ordered.map(x => x.id);
+          if (state.shuffle) rebuildShuffledQueue();
+          loadTrack(t.id, true);
+          switchTab('player');
+        }
+      })));
     }
 
-    async function togglePinTrack(playlistId, trackId) {
-      const pl = state.playlists.find(p => p.id === playlistId);
-      if (!pl) return;
-      if (!pl.pinnedTrackIds) pl.pinnedTrackIds = [];
-      const idx = pl.pinnedTrackIds.indexOf(trackId);
-      if (idx >= 0) { pl.pinnedTrackIds.splice(idx, 1); showToast('고정이 해제되었습니다.'); }
-      else { pl.pinnedTrackIds.push(trackId); showToast('최상단에 고정되었습니다.'); }
-      await dbPut('playlists', pl);
-      renderPlaylistDetail();
-    }
-
-    async function removeTrackFromPlaylist(playlistId, trackId) {
-      const pl = state.playlists.find(p => p.id === playlistId);
-      if (!pl) return;
-      pl.trackIds = pl.trackIds.filter(id => id !== trackId);
-      pl.pinnedTrackIds = (pl.pinnedTrackIds || []).filter(id => id !== trackId);
-      await dbPut('playlists', pl);
-      renderPlaylistDetail();
-      showToast('플레이리스트에서 제거되었습니다.');
-    }
-
-    // 전체 검색
     function renderGlobalSearch() {
-      const q = document.getElementById('global-search-input').value.trim().toLowerCase();
-      const box = document.getElementById('global-search-results');
-      box.innerHTML = '';
-      const filtered = state.tracks.filter(t => !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q));
-      if (filtered.length === 0) {
-        box.innerHTML = `<div class="text-center py-12 text-white/50 text-xs">일치하는 곡이 없습니다.</div>`;
+      const list = document.getElementById('global-search-list');
+      const q = (document.getElementById('global-search-input').value || '').trim().toLowerCase();
+      if (!list) return;
+      list.innerHTML = '';
+      const filtered = state.tracks.filter(t =>
+        !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q) || (t.fileName || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        list.innerHTML = '<p class="text-center text-xs text-white/45 py-10">검색 결과가 없습니다.</p>';
         return;
       }
-      filtered.forEach(track => {
-        box.appendChild(createTrackRow(track, {
-          onPlay: () => { state.queue = filtered.map(t => t.id); loadTrack(track.id, true); }
-        }));
-      });
+      filtered.forEach(t => list.appendChild(createTrackRow(t)));
     }
 
-    // 플레이리스트 추가 모달
-    function openAddToPlaylistModal(trackId) {
-      const track = getTrackById(trackId);
-      if (!track) return showToast('먼저 곡을 선택하거나 추가해주세요.');
-      state.modalAddPlTrackId = trackId;
-      state.modalAddPlTrackIds = [trackId];
-      document.getElementById('modal-add-pl-track-name').textContent = track.title;
-      renderAddToPlaylistModalList();
-      document.getElementById('modal-add-pl').classList.remove('hidden');
-    }
-    function openBulkAddToPlaylistModal(trackIds) {
-      if (!trackIds || trackIds.length === 0) return showToast('선택된 곡이 없습니다.');
-      state.modalAddPlTrackId = trackIds[0];
-      state.modalAddPlTrackIds = [...trackIds];
-      document.getElementById('modal-add-pl-track-name').textContent = `선택된 ${trackIds.length}곡`;
-      renderAddToPlaylistModalList();
-      document.getElementById('modal-add-pl').classList.remove('hidden');
-    }
-    function renderAddToPlaylistModalList() {
-      const box = document.getElementById('modal-pl-list');
-      box.innerHTML = '';
-      if (state.playlists.length === 0) {
-        box.innerHTML = `<p class="text-xs text-white/55 text-center py-4">아래에서 새 플레이리스트를 만들어 바로 추가하세요.</p>`;
-        return;
-      }
-      const targetIds = state.modalAddPlTrackIds.length > 0 ? state.modalAddPlTrackIds : [state.modalAddPlTrackId];
+    function openAddToPlaylistModal(trackIds) {
+      state.modalAddPlTrackIds = trackIds;
+      const list = document.getElementById('modal-pl-list');
+      list.innerHTML = '';
       state.playlists.forEach(pl => {
-        const allExist = targetIds.every(id => pl.trackIds.includes(id));
         const btn = document.createElement('button');
-        btn.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-sm transition';
-        btn.innerHTML = `<span class="truncate font-medium">${pl.name}</span><span class="text-xs ${allExist ? 'text-emerald-300' : 'text-white/60'} shrink-0">${allExist ? '추가됨 ✓' : `${pl.trackIds.length}곡`}</span>`;
-        btn.addEventListener('click', async () => {
+        btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-black/25 hover:bg-black/40 border border-white/10 text-sm flex items-center justify-between';
+        btn.innerHTML = `<span class="truncate">${pl.name}</span><span class="text-xs text-white/55">${(pl.trackIds || []).length}곡</span>`;
+        btn.onclick = async () => {
+          pl.trackIds = pl.trackIds || [];
           let added = 0;
-          for (const id of targetIds) {
-            if (!pl.trackIds.includes(id)) { pl.trackIds.push(id); added++; }
+          for (const id of state.modalAddPlTrackIds) {
+            if (!pl.trackIds.includes(id)) {
+              pl.trackIds.push(id);
+              added++;
+            }
           }
-          if (added > 0) {
-            await dbPut('playlists', pl);
-            showToast(`'${pl.name}'에 ${added}곡 추가됨`);
-            renderAddToPlaylistModalList();
-          } else showToast('이미 모두 들어있는 곡입니다.');
-        });
-        box.appendChild(btn);
+          await dbPut('playlists', pl);
+          document.getElementById('modal-add-pl').classList.add('hidden');
+          renderPlaylists();
+          if (state.activePlaylistId === pl.id) renderPlaylistDetail();
+          showToast(added > 0 ? `'${pl.name}'에 ${added}곡 추가됨` : '이미 모두 들어있는 플레이리스트입니다.');
+        };
+        list.appendChild(btn);
+      });
+      document.getElementById('modal-add-pl').classList.remove('hidden');
+    }
+
+    function renderQueueModal() {
+      const list = document.getElementById('queue-list');
+      const sub = document.getElementById('queue-subtitle');
+      const q = getActiveQueue();
+      sub.textContent = state.shuffle ? `셔플 재생 중 · 총 ${q.length}곡` : `순서대로 재생 · 총 ${q.length}곡`;
+      list.innerHTML = '';
+      if (!q.length) {
+        list.innerHTML = '<p class="text-center text-xs text-white/45 py-8">재생목록이 비어 있습니다.</p>';
+        return;
+      }
+      const curIdx = q.indexOf(state.currentTrackId);
+      const ordered = curIdx >= 0 ? [...q.slice(curIdx), ...q.slice(0, curIdx)] : q;
+      ordered.forEach((id, i) => {
+        const t = getTrackById(id);
+        if (!t) return;
+        const item = document.createElement('button');
+        item.className = `w-full flex items-center gap-3 p-2.5 rounded-xl text-left ${i === 0 && curIdx >= 0 ? 'bg-indigo-500/35 border border-indigo-300/50' : 'bg-black/20 hover:bg-black/35'}`;
+        item.innerHTML = `
+          <span class="text-[11px] w-7 text-center font-semibold ${i === 0 && curIdx >= 0 ? 'text-amber-300' : 'text-white/45'}">${i === 0 && curIdx >= 0 ? '재생' : i}</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm truncate font-medium">${t.title}</p>
+            <p class="text-xs text-white/55 truncate">${t.artist || '로컬 파일'}</p>
+          </div>
+        `;
+        item.onclick = () => {
+          loadTrack(t.id, true);
+          renderQueueModal();
+        };
+        list.appendChild(item);
       });
     }
 
-    // 이벤트 바인딩
+    function openQueueModal() {
+      renderQueueModal();
+      document.getElementById('modal-queue').classList.remove('hidden');
+    }
+
     function bindEvents() {
-      // 하단 탭
-      document.querySelectorAll('.nav-btn').forEach(btn => {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+
+      // 파일 & 폴더
+      document.getElementById('btn-add-files').addEventListener('click', () => document.getElementById('file-input').click());
+      document.getElementById('btn-settings-add').addEventListener('click', () => document.getElementById('file-input').click());
+      document.getElementById('file-input').addEventListener('change', (e) => { handleAudioFiles(e.target.files); e.target.value = ''; });
+      document.getElementById('btn-scan-folder').addEventListener('click', scanFolder);
+      document.getElementById('btn-settings-scan').addEventListener('click', scanFolder);
+      document.getElementById('folder-input').addEventListener('change', (e) => { handleAudioFiles(e.target.files); e.target.value = ''; });
+
+      // 재생 컨트롤
+      document.getElementById('btn-play').addEventListener('click', () => {
+        if (!state.currentTrackId && state.tracks.length) { loadTrack(state.tracks[0].id, true); return; }
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      });
+      document.getElementById('btn-next').addEventListener('click', playNext);
+      document.getElementById('btn-prev').addEventListener('click', playPrev);
+      document.getElementById('btn-rew10').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+      document.getElementById('btn-fwd10').addEventListener('click', () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); });
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        document.getElementById('icon-vol').style.opacity = audio.muted ? '0.4' : '1';
+      });
+
+      // 보조 바
+      document.getElementById('btn-like').addEventListener('click', async () => {
+        const t = getTrackById(state.currentTrackId);
+        if (!t) return;
+        t.liked = !t.liked;
+        await dbPut('tracks', t);
+        updateLikeUI();
+        showToast(t.liked ? '좋아요에 추가됨' : '좋아요 해제');
+      });
+      document.getElementById('btn-info').addEventListener('click', () => {
+        const t = getTrackById(state.currentTrackId);
+        if (!t) return showToast('재생 중인 곡이 없습니다.');
+        document.getElementById('info-content').innerHTML = `
+          <p><b>제목:</b> ${t.title}</p>
+          <p><b>아티스트:</b> ${t.artist || '-'}</p>
+          <p><b>파일명:</b> ${t.fileName || '-'}</p>
+          <p><b>크기:</b> ${((t.size || 0) / (1024 * 1024)).toFixed(2)} MB</p>
+        `;
+        document.getElementById('modal-info').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-info').addEventListener('click', () => document.getElementById('modal-info').classList.add('hidden'));
+      document.getElementById('btn-add-current-pl').addEventListener('click', () => {
+        if (!state.currentTrackId) return showToast('재생 중인 곡이 없습니다.');
+        openAddToPlaylistModal([state.currentTrackId]);
+      });
+      document.getElementById('btn-more').addEventListener('click', openQueueModal);
+      document.getElementById('btn-eq').addEventListener('click', openQueueModal);
+      document.getElementById('btn-next-preview').addEventListener('click', openQueueModal);
+      document.getElementById('btn-close-queue').addEventListener('click', () => document.getElementById('modal-queue').classList.add('hidden'));
+      document.getElementById('btn-quick-search').addEventListener('click', () => switchTab('search'));
+
+      document.getElementById('btn-repeat').addEventListener('click', () => {
+        const badge = document.getElementById('repeat-one-badge');
+        if (state.repeat === 'all') {
+          state.repeat = 'one'; badge.classList.remove('hidden'); showToast('한 곡 반복');
+        } else if (state.repeat === 'one') {
+          state.repeat = 'off'; badge.classList.add('hidden'); document.getElementById('btn-repeat').style.opacity = '0.5'; showToast('반복 끄기');
+        } else {
+          state.repeat = 'all'; badge.classList.add('hidden'); document.getElementById('btn-repeat').style.opacity = '1'; showToast('전체 반복');
+        }
+      });
+
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        state.shuffle = !state.shuffle;
+        document.getElementById('btn-shuffle').classList.toggle('text-amber-300', state.shuffle);
+        rebuildShuffledQueue();
+        updateNextTrackPreview();
+        if (!document.getElementById('modal-queue').classList.contains('hidden')) renderQueueModal();
+        showToast(state.shuffle ? '셔플 재생 켜짐 (다음 곡 변경됨)' : '셔플 재생 꺼짐');
+      });
+
+      // 아래로 스와이프 → 다음 곡
+      let swipeStartY = null;
+      const pv = document.getElementById('view-player');
+      pv.addEventListener('touchstart', (e) => {
+        if (e.target.closest('#seek-bar')) { swipeStartY = null; return; }
+        swipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+      pv.addEventListener('touchend', (e) => {
+        if (swipeStartY === null) return;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        swipeStartY = null;
+        if (dy > 60) {
+          playNext();
+          showToast('다음 곡으로 넘어갔습니다');
+        }
+      }, { passive: true });
 
       // 오디오 이벤트
       audio.addEventListener('play', () => {
@@ -1146,160 +1241,104 @@
         document.getElementById('icon-pause').classList.add('hidden');
       });
       audio.addEventListener('timeupdate', () => {
-        if (!isFinite(audio.duration)) return;
-        document.getElementById('seek-bar').value = (audio.currentTime / audio.duration) * 100;
-        document.getElementById('time-current').textContent = formatTime(audio.currentTime);
-        document.getElementById('time-total').textContent = formatTime(audio.duration);
+        const cur = audio.currentTime || 0, dur = audio.duration || 0;
+        document.getElementById('time-current').textContent = formatTime(cur);
+        document.getElementById('time-duration').textContent = formatTime(dur);
+        if (dur > 0) document.getElementById('seek-bar').value = (cur / dur) * 100;
       });
-      audio.addEventListener('ended', playNext);
-
-      // 재생 컨트롤
-      document.getElementById('btn-play-pause').addEventListener('click', () => {
-        if (!state.currentTrackId) {
-          if (state.tracks.length > 0) loadTrack(state.tracks[0].id, true);
-          else showToast('먼저 보관함에 음악을 추가해주세요.');
-          return;
-        }
-        if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+      audio.addEventListener('ended', () => {
+        if (state.repeat === 'one') { audio.currentTime = 0; audio.play().catch(() => {}); }
+        else playNext();
       });
-      document.getElementById('btn-next').addEventListener('click', playNext);
-      document.getElementById('btn-prev').addEventListener('click', playPrev);
-      document.getElementById('btn-rw10').addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
-      document.getElementById('btn-fw10').addEventListener('click', () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); });
       document.getElementById('seek-bar').addEventListener('input', (e) => {
-        if (isFinite(audio.duration)) audio.currentTime = (e.target.value / 100) * audio.duration;
-      });
-      document.getElementById('btn-mute').addEventListener('click', () => {
-        audio.muted = !audio.muted;
-        showToast(audio.muted ? '음소거 켜짐' : '음소거 해제');
-      });
-      document.getElementById('btn-eq-toast').addEventListener('click', () => showToast('원본 음질로 재생 중'));
-
-      // 보조 바
-      document.getElementById('btn-like').addEventListener('click', async () => {
-        const track = getTrackById(state.currentTrackId);
-        if (!track) return;
-        track.liked = !track.liked;
-        await dbPut('tracks', track);
-        updateLikeUI(track.liked);
-        showToast(track.liked ? '좋아요에 추가했습니다.' : '좋아요를 취소했습니다.');
-      });
-      document.getElementById('btn-info').addEventListener('click', () => {
-        const track = getTrackById(state.currentTrackId);
-        if (!track) return showToast('재생 중인 곡이 없습니다.');
-        showToast(`${track.fileName || track.title} (${(track.fileSize / (1024 * 1024)).toFixed(1)}MB)`);
-      });
-      document.getElementById('btn-add-current-pl').addEventListener('click', () => openAddToPlaylistModal(state.currentTrackId));
-      document.getElementById('btn-more').addEventListener('click', () => switchTab('library'));
-      document.getElementById('btn-quick-search').addEventListener('click', () => switchTab('search'));
-      document.getElementById('btn-shuffle').addEventListener('click', () => {
-        state.shuffle = !state.shuffle;
-        document.getElementById('btn-shuffle').classList.toggle('text-amber-300', state.shuffle);
-        showToast(state.shuffle ? '셔플 재생 켜짐' : '셔플 재생 꺼짐');
-      });
-      document.getElementById('btn-repeat').addEventListener('click', () => {
-        const modes = ['all', 'one', 'off'];
-        state.repeat = modes[(modes.indexOf(state.repeat) + 1) % modes.length];
-        const badge = document.getElementById('repeat-badge');
-        const btn = document.getElementById('btn-repeat');
-        badge.classList.toggle('hidden', state.repeat !== 'one');
-        btn.classList.toggle('opacity-40', state.repeat === 'off');
-        showToast(state.repeat === 'all' ? '전체 반복' : state.repeat === 'one' ? '한 곡 반복' : '반복 꺼짐');
+        if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration;
       });
 
-      // 파일 & 폴더 업로드
-      const fileInput = document.getElementById('file-input');
-      const folderInput = document.getElementById('folder-input');
-      fileInput.addEventListener('change', (e) => { handleAudioFiles(e.target.files); e.target.value = ''; });
-      folderInput.addEventListener('change', (e) => { handleAudioFiles(e.target.files); e.target.value = ''; });
-      document.getElementById('btn-upload-tracks').addEventListener('click', () => fileInput.click());
-      document.getElementById('btn-settings-upload').addEventListener('click', () => fileInput.click());
-      document.getElementById('btn-scan-folder').addEventListener('click', scanMusicFolder);
-      document.getElementById('btn-settings-scan').addEventListener('click', scanMusicFolder);
-
-      // 다중 선택
+      // 보관함 검색 & 다중 선택
+      document.getElementById('library-search').addEventListener('input', renderLibrary);
       document.getElementById('btn-toggle-select').addEventListener('click', () => {
         state.selectionMode = !state.selectionMode;
         if (!state.selectionMode) state.selectedTrackIds.clear();
+        updateBulkBar();
         renderLibrary();
       });
       document.getElementById('btn-select-all').addEventListener('click', () => {
-        const q = document.getElementById('library-search').value.trim().toLowerCase();
+        const q = (document.getElementById('library-search').value || '').trim().toLowerCase();
         const visible = state.tracks.filter(t => !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q));
-        const allSelected = visible.length > 0 && visible.every(t => state.selectedTrackIds.has(t.id));
-        if (allSelected) visible.forEach(t => state.selectedTrackIds.delete(t.id));
+        if (state.selectedTrackIds.size === visible.length && visible.length > 0) state.selectedTrackIds.clear();
         else visible.forEach(t => state.selectedTrackIds.add(t.id));
+        updateBulkBar();
         renderLibrary();
       });
-      document.getElementById('btn-bulk-add-pl').addEventListener('click', () => openBulkAddToPlaylistModal(Array.from(state.selectedTrackIds)));
+      document.getElementById('btn-bulk-add-pl').addEventListener('click', () => {
+        if (!state.selectedTrackIds.size) return showToast('선택된 곡이 없습니다.');
+        openAddToPlaylistModal(Array.from(state.selectedTrackIds));
+      });
       document.getElementById('btn-bulk-delete').addEventListener('click', deleteSelectedTracks);
 
-      // 검색
-      document.getElementById('library-search').addEventListener('input', renderLibrary);
-      document.getElementById('pl-detail-search').addEventListener('input', renderPlaylistDetail);
-      document.getElementById('global-search-input').addEventListener('input', renderGlobalSearch);
-
-      // 플레이리스트 상세 컨트롤
-      document.getElementById('btn-back-playlists').addEventListener('click', () => switchTab('playlists'));
-      document.getElementById('btn-pl-play-all').addEventListener('click', () => {
-        const pl = state.playlists.find(p => p.id === state.activePlaylistId);
-        if (!pl || pl.trackIds.length === 0) return;
-        const sorted = getSortedPlaylistTracks(pl);
-        state.queue = sorted.map(t => t.id);
-        loadTrack(sorted[0].id, true);
-        switchTab('player');
-      });
-      document.getElementById('btn-pl-shuffle-all').addEventListener('click', () => {
-        const pl = state.playlists.find(p => p.id === state.activePlaylistId);
-        if (!pl || pl.trackIds.length === 0) return;
-        const sorted = getSortedPlaylistTracks(pl);
-        state.shuffle = true;
-        document.getElementById('btn-shuffle').classList.add('text-amber-300');
-        state.queue = sorted.map(t => t.id);
-        loadTrack(sorted[Math.floor(Math.random() * sorted.length)].id, true);
-        switchTab('player');
-      });
-      document.getElementById('btn-pl-delete').addEventListener('click', async () => {
-        const pl = state.playlists.find(p => p.id === state.activePlaylistId);
-        if (!pl) return;
-        await dbDelete('playlists', pl.id);
-        state.playlists = state.playlists.filter(p => p.id !== pl.id);
-        state.activePlaylistId = null;
-        showToast('플레이리스트가 삭제되었습니다.');
-        switchTab('playlists');
-      });
-
-      // 모달
-      document.getElementById('btn-close-add-pl').addEventListener('click', () => document.getElementById('modal-add-pl').classList.add('hidden'));
-      document.getElementById('btn-quick-create-pl').addEventListener('click', async () => {
-        const name = document.getElementById('input-quick-pl-name').value.trim();
-        if (!name) return;
-        const targetIds = state.modalAddPlTrackIds.length > 0 ? state.modalAddPlTrackIds : [state.modalAddPlTrackId];
-        const pl = { id: 'pl_' + Date.now(), name, trackIds: [...targetIds], pinnedTrackIds: [] };
-        await dbPut('playlists', pl);
-        state.playlists.push(pl);
-        document.getElementById('input-quick-pl-name').value = '';
-        renderAddToPlaylistModalList();
-        showToast(`'${name}' 생성 및 ${targetIds.length}곡 추가 완료!`);
-      });
-
+      // 플레이리스트
       document.getElementById('btn-new-playlist').addEventListener('click', () => {
         document.getElementById('input-new-pl-name').value = '';
         document.getElementById('modal-new-pl').classList.remove('hidden');
       });
       document.getElementById('btn-cancel-new-pl').addEventListener('click', () => document.getElementById('modal-new-pl').classList.add('hidden'));
       document.getElementById('btn-confirm-new-pl').addEventListener('click', async () => {
-        const name = document.getElementById('input-new-pl-name').value.trim();
+        const name = (document.getElementById('input-new-pl-name').value || '').trim();
         if (!name) return;
         const pl = { id: 'pl_' + Date.now(), name, trackIds: [], pinnedTrackIds: [] };
         await dbPut('playlists', pl);
         state.playlists.push(pl);
         document.getElementById('modal-new-pl').classList.add('hidden');
         renderPlaylists();
-        showToast(`'${name}' 플레이리스트가 생성되었습니다.`);
+      });
+      document.getElementById('btn-close-add-pl').addEventListener('click', () => document.getElementById('modal-add-pl').classList.add('hidden'));
+      document.getElementById('btn-modal-create-pl').addEventListener('click', async () => {
+        const name = (document.getElementById('modal-new-pl-name').value || '').trim();
+        if (!name) return;
+        const pl = { id: 'pl_' + Date.now(), name, trackIds: [...new Set(state.modalAddPlTrackIds)], pinnedTrackIds: [] };
+        await dbPut('playlists', pl);
+        state.playlists.push(pl);
+        document.getElementById('modal-new-pl-name').value = '';
+        document.getElementById('modal-add-pl').classList.add('hidden');
+        renderPlaylists();
+        showToast(`'${name}' 생성 및 추가됨`);
       });
 
-      // PWA 설치 프롬프트
+      document.getElementById('btn-pl-back').addEventListener('click', () => switchTab('playlists'));
+      document.getElementById('btn-pl-delete').addEventListener('click', async () => {
+        const pl = getPlaylistById(state.activePlaylistId);
+        if (!pl) return;
+        await dbDelete('playlists', pl.id);
+        state.playlists = state.playlists.filter(p => p.id !== pl.id);
+        state.activePlaylistId = null;
+        switchTab('playlists');
+        showToast('플레이리스트가 삭제되었습니다.');
+      });
+      document.getElementById('btn-pl-play-all').addEventListener('click', () => {
+        const pl = getPlaylistById(state.activePlaylistId);
+        const ordered = getOrderedPlaylistTracks(pl);
+        if (!ordered.length) return;
+        state.shuffle = false;
+        document.getElementById('btn-shuffle').classList.remove('text-amber-300');
+        state.queue = ordered.map(t => t.id);
+        loadTrack(ordered[0].id, true);
+        switchTab('player');
+      });
+      document.getElementById('btn-pl-shuffle').addEventListener('click', () => {
+        const pl = getPlaylistById(state.activePlaylistId);
+        const ordered = getOrderedPlaylistTracks(pl);
+        if (!ordered.length) return;
+        state.shuffle = true;
+        document.getElementById('btn-shuffle').classList.add('text-amber-300');
+        state.queue = ordered.map(t => t.id);
+        state.shuffledOrder = shuffleArray(state.queue);
+        loadTrack(state.shuffledOrder[0], true);
+        switchTab('player');
+      });
+      document.getElementById('pl-detail-search').addEventListener('input', renderPlaylistDetail);
+      document.getElementById('global-search-input').addEventListener('input', renderGlobalSearch);
+
+      // PWA 설치
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         state.deferredPrompt = e;
@@ -1314,31 +1353,51 @@
       });
     }
 
-    // 초기화
+    function setupPWAManifest() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7e84dc"/><stop offset="100%" stop-color="#d4dbff"/></linearGradient><clipPath id="c"><circle cx="100" cy="100" r="96"/></clipPath></defs><circle cx="100" cy="100" r="96" fill="url(#g)"/><g clip-path="url(#c)"><path d="M157 44 A79 79 0 1 1 43 156 L157 44 Z" fill="#ffffff"/><path d="M58 88 Q62 108 82 114 Q62 120 58 140 Q54 120 34 114 Q54 108 58 88 Z" fill="#ffffff"/><path d="M84 126 Q87 141 102 144 Q87 147 84 162 Q81 147 66 144 Q81 141 84 126 Z" fill="#99a3ec"/></g></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const appleIcon = document.getElementById('apple-touch-icon');
+      if (appleIcon) appleIcon.href = iconUrl;
+      const manifest = {
+        name: '스텔라 플레이어',
+        short_name: '스텔라 플레이어',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#151226',
+        theme_color: '#2d2654',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+      document.head.appendChild(link);
+    }
+
     async function init() {
       setupPWAManifest();
       bindEvents();
       await openDB();
-
-      const allTracks = await dbGetAll('tracks');
-      const seenKeys = new Set();
-      const uniqueTracks = [];
-      for (const t of allTracks) {
-        const k = getTrackKey(t.fileName || t.title, t.fileSize);
-        if (seenKeys.has(k)) { await dbDelete('tracks', t.id); continue; }
-        seenKeys.add(k);
-        uniqueTracks.push(t);
-      }
-      state.tracks = uniqueTracks.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+      state.tracks = await dbGetAll('tracks');
       state.playlists = await dbGetAll('playlists');
 
-      if (state.tracks.length > 0) loadTrack(state.tracks[0].id, false);
+      // 기존 중복 곡 자동 정리
+      const seen = new Set();
+      const unique = [];
+      for (const t of state.tracks) {
+        const key = normalizeKey(t.fileName, t.size);
+        if (seen.has(key)) await dbDelete('tracks', t.id);
+        else { seen.add(key); unique.push(t); }
+      }
+      state.tracks = unique;
+      state.queue = state.tracks.map(t => t.id);
+
       renderLibrary();
       renderPlaylists();
-      renderGlobalSearch();
+      updateNextTrackPreview();
+      if (state.tracks.length > 0) loadTrack(state.tracks[0].id, false);
     }
 
-    window.addEventListener('load', init);
+    window.onload = init;
   </script>
 </body>
 </html>
