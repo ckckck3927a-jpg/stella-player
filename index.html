@@ -165,8 +165,8 @@
   <div class="dynamic-bg" id="dynamic-bg"></div>
 
   <div id="app">
-    <input type="file" id="audio-file-input" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus,.wma" multiple class="hidden">
-    <input type="file" id="folder-scan-input" webkitdirectory directory multiple accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus,.wma" class="hidden">
+    <input type="file" id="audio-file-input" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus,.wma,.mp4,.webm,.mkv,.mov" multiple class="hidden">
+    <input type="file" id="folder-scan-input" webkitdirectory directory multiple accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus,.wma,.mp4,.webm,.mkv,.mov" class="hidden">
     <input type="file" id="cover-file-input" accept="image/*" class="hidden">
 
     <main class="flex-1 min-h-0 flex flex-col relative">
@@ -417,7 +417,7 @@
 
           <div class="bg-black/20 rounded-2xl p-4 border border-white/10">
             <h3 class="font-bold text-sm mb-2">로컬 음악 추가 및 자동 감지</h3>
-            <p class="text-xs text-white/70 mb-3">MP3, M4A, WAV, FLAC, OGG 파일을 불러오거나 폴더를 스캔하면 기기 내부에 영구 저장됩니다. 이미 추가된 곡은 자동으로 건너뜁니다.</p>
+            <p class="text-xs text-white/70 mb-3">MP3, M4A, WAV, FLAC, OGG, MP4(영상) 파일을 불러오거나 폴더를 스캔하면 썸네일과 함께 기기 내부에 영구 저장됩니다. 이미 추가된 곡은 자동으로 건너뜁니다.</p>
             <div class="flex flex-col gap-2">
               <button id="btn-settings-scan" class="w-full py-2.5 rounded-xl bg-indigo-500/45 hover:bg-indigo-500/60 border border-white/15 text-sm font-semibold active:scale-95 transition">
                 📂 폴더 내 음악 자동 스캔하기
@@ -654,14 +654,18 @@
           const data = ctx.getImageData(0, 0, 24, 24).data;
           let r = 0, g = 0, b = 0, count = 0;
           for (let i = 0; i < data.length; i += 4) {
-            r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+            count++;
           }
+          if (count === 0) return;
           r = Math.round(r / count);
           g = Math.round(g / count);
           b = Math.round(b / count);
           const top = `rgb(${Math.round(r * 0.72)}, ${Math.round(g * 0.72)}, ${Math.round(b * 0.72)})`;
           const mid = `rgb(${Math.round(r * 0.48)}, ${Math.round(g * 0.48)}, ${Math.round(b * 0.48)})`;
-          const bot = `rgb(${Math.round(r * 0.3)}, ${Math.round(g * 0.3)}, ${Math.round(b * 0.3)})`;
+          const bot = `rgb(${Math.round(r * 0.30)}, ${Math.round(g * 0.30)}, ${Math.round(b * 0.30)})`;
           document.documentElement.style.setProperty('--bg-top', top);
           document.documentElement.style.setProperty('--bg-mid', mid);
           document.documentElement.style.setProperty('--bg-bottom', bot);
@@ -673,130 +677,281 @@
 
     function updateMarquee() {
       const el = document.getElementById('player-title');
+      const wrap = el.parentElement;
       el.classList.remove('scrolling');
-      el.style.removeProperty('--scroll-dist');
       requestAnimationFrame(() => {
-        const parentW = el.parentElement.clientWidth;
-        const textW = el.scrollWidth;
-        if (textW > parentW + 8) {
-          el.style.setProperty('--scroll-dist', `-${textW - parentW + 24}px`);
+        if (el.scrollWidth > wrap.clientWidth + 4) {
+          const dist = -(el.scrollWidth - wrap.clientWidth + 24);
+          el.style.setProperty('--scroll-dist', `${dist}px`);
           el.classList.add('scrolling');
         }
       });
     }
 
-    function switchTab(tabName) {
-      const views = ['player', 'library', 'playlists', 'playlist-detail', 'search', 'settings'];
-      views.forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const t = btn.dataset.tab;
-        const isActive = t === tabName || (t === 'playlists' && tabName === 'playlist-detail');
-        btn.classList.toggle('active', isActive);
-      });
-
-      if (tabName === 'library') renderLibrary();
-      if (tabName === 'playlists') renderPlaylists();
-      if (tabName === 'search') renderGlobalSearch();
-      if (tabName === 'player') updateMarquee();
-    }
-
-    function loadTrack(trackId, autoPlay = true) {
-      const track = getTrackById(trackId);
-      if (!track) return;
-
-      state.currentTrackId = track.id;
-      if (state.currentObjectUrl) {
-        URL.revokeObjectURL(state.currentObjectUrl);
-        state.currentObjectUrl = null;
-      }
-      state.currentObjectUrl = URL.createObjectURL(track.blob);
-      audio.src = state.currentObjectUrl;
-
-      document.getElementById('player-title').textContent = track.title;
-      document.getElementById('player-artist').textContent = track.artist || '알 수 없는 아티스트';
-      document.getElementById('player-album').textContent = track.album || '스텔라 플레이어';
-
-      const coverImg = document.getElementById('player-cover-img');
-      const placeholder = document.getElementById('player-cover-placeholder');
-      if (track.coverDataUrl) {
-        coverImg.src = track.coverDataUrl;
-        coverImg.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        applyDynamicTheme(track.coverDataUrl);
-      } else {
-        coverImg.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        applyDynamicTheme(null);
-      }
-
-      updateLikeUI(track.liked);
-      updateMarquee();
-      updateMediaSession(track);
-
-      if (autoPlay) audio.play().catch(() => {});
-    }
-
     function updateLikeUI(liked) {
-      const icon = document.getElementById('icon-heart');
+      const heart = document.getElementById('icon-heart');
       if (liked) {
-        icon.setAttribute('fill', '#ff6b81');
-        icon.setAttribute('stroke', '#ff6b81');
+        heart.setAttribute('fill', '#fb7185');
+        heart.setAttribute('stroke', '#fb7185');
       } else {
-        icon.setAttribute('fill', 'none');
-        icon.setAttribute('stroke', 'currentColor');
+        heart.setAttribute('fill', 'none');
+        heart.setAttribute('stroke', 'currentColor');
       }
     }
 
     function updateMediaSession(track) {
-      if ('mediaSession' in navigator) {
+      if (!('mediaSession' in navigator) || !track) return;
+      try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title,
-          artist: track.artist || '스텔라 플레이어',
-          album: track.album || '스텔라 플레이어'
+          artist: track.artist || '알 수 없는 아티스트',
+          album: track.album || '스텔라 플레이어',
+          artwork: track.coverDataUrl ? [{ src: track.coverDataUrl, sizes: '512x512', type: 'image/jpeg' }] : []
         });
         navigator.mediaSession.setActionHandler('play', () => audio.play());
         navigator.mediaSession.setActionHandler('pause', () => audio.pause());
         navigator.mediaSession.setActionHandler('previoustrack', playPrev);
         navigator.mediaSession.setActionHandler('nexttrack', playNext);
+      } catch (e) {}
+    }
+
+    function loadTrack(trackId, autoPlay = true) {
+      const track = getTrackById(trackId);
+      if (!track) return;
+      state.currentTrackId = track.id;
+
+      if (state.currentObjectUrl) {
+        URL.revokeObjectURL(state.currentObjectUrl);
+        state.currentObjectUrl = null;
       }
+      if (track.blob) {
+        state.currentObjectUrl = URL.createObjectURL(track.blob);
+        audio.src = state.currentObjectUrl;
+      }
+
+      document.getElementById('player-title').textContent = track.title;
+      document.getElementById('player-artist').textContent = track.artist || '알 수 없는 아티스트';
+      document.getElementById('player-album').textContent = track.album || '로컬 보관함';
+      updateMarquee();
+      updateLikeUI(!!track.liked);
+
+      const img = document.getElementById('player-cover-img');
+      const placeholder = document.getElementById('player-cover-placeholder');
+      if (track.coverDataUrl) {
+        img.src = track.coverDataUrl;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+      applyDynamicTheme(track.coverDataUrl);
+      updateMediaSession(track);
+
+      if (autoPlay && track.blob) {
+        audio.play().catch(() => {});
+      }
+      renderLibrary();
+      if (state.activePlaylistId) renderPlaylistDetail();
     }
 
     function getActiveQueue() {
-      return state.queue.length > 0 ? state.queue : state.tracks.map(t => t.id);
+      if (state.queue && state.queue.length > 0) return state.queue;
+      return state.tracks.map(t => t.id);
     }
 
     function playNext() {
       const q = getActiveQueue();
       if (q.length === 0) return;
       if (state.shuffle && q.length > 1) {
-        let nextIdx;
-        do { nextIdx = Math.floor(Math.random() * q.length); } while (q[nextIdx] === state.currentTrackId);
-        loadTrack(q[nextIdx], true);
+        const candidates = q.filter(id => id !== state.currentTrackId);
+        const nextId = candidates[Math.floor(Math.random() * candidates.length)];
+        loadTrack(nextId, true);
         return;
       }
-      const nextIdx = q.indexOf(state.currentTrackId) + 1;
-      if (nextIdx >= q.length) {
-        if (state.repeat === 'all') loadTrack(q[0], true);
-      } else {
-        loadTrack(q[nextIdx], true);
+      const idx = q.indexOf(state.currentTrackId);
+      if (idx < 0) return loadTrack(q[0], true);
+      if (idx + 1 < q.length) {
+        loadTrack(q[idx + 1], true);
+      } else if (state.repeat === 'all') {
+        loadTrack(q[0], true);
       }
     }
 
     function playPrev() {
-      if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+      }
       const q = getActiveQueue();
       if (q.length === 0) return;
       const idx = q.indexOf(state.currentTrackId);
-      loadTrack(q[idx <= 0 ? q.length - 1 : idx - 1], true);
+      if (idx > 0) {
+        loadTrack(q[idx - 1], true);
+      } else {
+        loadTrack(q[q.length - 1], true);
+      }
     }
 
-    const AUDIO_EXTENSIONS = /\.(mp3|m4a|wav|flac|ogg|aac|opus|wma)$/i;
+    function switchTab(tabName) {
+      const views = ['player', 'library', 'playlists', 'playlist-detail', 'search', 'settings'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+      const activeNav = tabName === 'playlist-detail' ? 'playlists' : tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeNav);
+      });
+      if (tabName === 'library') renderLibrary();
+      else if (tabName === 'playlists') renderPlaylists();
+      else if (tabName === 'search') renderGlobalSearch();
+      else if (tabName === 'player') updateMarquee();
+    }
+
+    const AUDIO_EXTENSIONS = /\.(mp3|m4a|wav|flac|ogg|aac|opus|wma|mp4|webm|mkv|mov)$/i;
 
     function isAudioFile(file) {
       if (!file) return false;
-      return (file.type && file.type.startsWith('audio/')) || AUDIO_EXTENSIONS.test(file.name);
+      return (file.type && (file.type.startsWith('audio/') || file.type.startsWith('video/'))) || AUDIO_EXTENSIONS.test(file.name);
+    }
+
+    function isVideoFile(file) {
+      if (!file) return false;
+      return (file.type && file.type.startsWith('video/')) || /\.(mp4|webm|mkv|mov)$/i.test(file.name);
+    }
+
+    function extractVideoThumbnail(file) {
+      return new Promise((resolve) => {
+        const video = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        let done = false;
+        const finish = (result) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          URL.revokeObjectURL(url);
+          resolve(result);
+        };
+        const timer = setTimeout(() => finish(null), 4000);
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.onloadedmetadata = () => {
+          try {
+            const target = isFinite(video.duration) && video.duration > 1.2 ? 1.0 : 0.1;
+            video.currentTime = target;
+          } catch (e) { finish(null); }
+        };
+        video.onseeked = () => {
+          try {
+            const maxDim = 480;
+            const vw = video.videoWidth || 320;
+            const vh = video.videoHeight || 320;
+            const scale = Math.min(1, maxDim / Math.max(vw, vh));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(vw * scale));
+            canvas.height = Math.max(1, Math.round(vh * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            finish(canvas.toDataURL('image/jpeg', 0.8));
+          } catch (e) { finish(null); }
+        };
+        video.onerror = () => finish(null);
+        video.src = url;
+      });
+    }
+
+    async function extractEmbeddedCover(file) {
+      try {
+        const slice = file.slice(0, Math.min(file.size, 512 * 1024));
+        const buf = await slice.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return null;
+        const version = bytes[3];
+        const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+        let offset = 10;
+        const limit = Math.min(bytes.length - 10, 10 + tagSize);
+        while (offset < limit) {
+          const frameId = String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+          let frameSize = 0;
+          if (version === 4) {
+            frameSize = ((bytes[offset + 4] & 0x7f) << 21) | ((bytes[offset + 5] & 0x7f) << 14) | ((bytes[offset + 6] & 0x7f) << 7) | (bytes[offset + 7] & 0x7f);
+          } else {
+            frameSize = (bytes[offset + 4] << 24) | (bytes[offset + 5] << 16) | (bytes[offset + 6] << 8) | bytes[offset + 7];
+          }
+          if (frameSize <= 0 || offset + 10 + frameSize > bytes.length) break;
+          if (frameId === 'APIC') {
+            const start = offset + 10;
+            let p = start + 1;
+            let mimeEnd = p;
+            while (mimeEnd < start + frameSize && bytes[mimeEnd] !== 0) mimeEnd++;
+            const mime = new TextDecoder('ascii').decode(bytes.subarray(p, mimeEnd)) || 'image/jpeg';
+            p = mimeEnd + 2;
+            while (p < start + frameSize && bytes[p] !== 0) p++;
+            p++;
+            if (p < start + frameSize) {
+              const imgBytes = bytes.subarray(p, start + frameSize);
+              const blob = new Blob([imgBytes], { type: mime });
+              return await new Promise((res) => {
+                const reader = new FileReader();
+                reader.onload = () => res(reader.result);
+                reader.onerror = () => res(null);
+                reader.readAsDataURL(blob);
+              });
+            }
+          }
+          offset += 10 + frameSize;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function extractAutoCover(file) {
+      if (isVideoFile(file)) {
+        return await extractVideoThumbnail(file);
+      }
+      return await extractEmbeddedCover(file);
+    }
+
+    function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const swCode = `
+          const CACHE_NAME = 'stella-player-offline-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href.split('?')[0], './'])).catch(() => {})
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              caches.match(e.request).then((cached) => {
+                if (cached) return cached;
+                return fetch(e.request).then((resp) => {
+                  if (resp && resp.status === 200 && resp.type !== 'opaque') {
+                    const clone = resp.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+                  }
+                  return resp;
+                }).catch(() => cached);
+              })
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
     }
 
     async function handleAudioFiles(fileList) {
@@ -810,6 +965,7 @@
         const lowerName = file.name.toLowerCase();
         if (existingNames.has(lowerName)) { skippedCount++; continue; }
         const meta = parseFileName(file.name);
+        const autoCover = await extractAutoCover(file);
         const track = {
           id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
           title: meta.title,
@@ -817,7 +973,7 @@
           album: '다운로드 보관함',
           fileName: file.name,
           blob: file,
-          coverDataUrl: null,
+          coverDataUrl: autoCover,
           liked: false,
           addedAt: Date.now()
         };
@@ -1329,6 +1485,7 @@
 
     async function init() {
       setupPWAManifest();
+      registerOfflineServiceWorker();
       bindEvents();
       try {
         await openDB();
