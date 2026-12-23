@@ -956,14 +956,34 @@
 
     async function handleAudioFiles(fileList) {
       if (!fileList || fileList.length === 0) return;
-      const existingNames = new Set(state.tracks.map(t => (t.fileName || '').toLowerCase()).filter(Boolean));
+
+      // 유니코드 정규화(NFC) + 소문자 + 파일크기 조합으로 고유 키 생성 (한글 자소 분리 중복 방지)
+      const makeTrackKey = (name, size) => `${(name || '').normalize('NFC').trim().toLowerCase()}__${size || 0}`;
+      const existingKeys = new Set(
+        state.tracks.map(t => makeTrackKey(t.fileName, t.fileSize || (t.blob ? t.blob.size : 0)))
+      );
+      const existingNames = new Set(
+        state.tracks.map(t => (t.fileName || '').normalize('NFC').trim().toLowerCase()).filter(Boolean)
+      );
+
       let addedCount = 0;
       let skippedCount = 0;
 
       for (const file of fileList) {
         if (!isAudioFile(file)) continue;
-        const lowerName = file.name.toLowerCase();
-        if (existingNames.has(lowerName)) { skippedCount++; continue; }
+        const normName = (file.name || '').normalize('NFC').trim().toLowerCase();
+        const key = makeTrackKey(file.name, file.size);
+
+        // 파일명+크기 또는 동일 파일명이 이미 있으면 건너뜀
+        if (existingKeys.has(key) || existingNames.has(normName)) {
+          skippedCount++;
+          continue;
+        }
+
+        // 비동기 처리(썸네일 추출) 중 중복 진입을 막기 위해 먼저 등록
+        existingKeys.add(key);
+        existingNames.add(normName);
+
         const meta = parseFileName(file.name);
         const autoCover = await extractAutoCover(file);
         const track = {
@@ -971,7 +991,8 @@
           title: meta.title,
           artist: meta.artist,
           album: '다운로드 보관함',
-          fileName: file.name,
+          fileName: file.name.normalize('NFC'),
+          fileSize: file.size,
           blob: file,
           coverDataUrl: autoCover,
           liked: false,
@@ -979,7 +1000,6 @@
         };
         await dbPut('tracks', track);
         state.tracks.unshift(track);
-        existingNames.add(lowerName);
         addedCount++;
       }
 
@@ -996,6 +1016,26 @@
         showToast(`새 곡 없음 (이미 저장된 ${skippedCount}곡)`);
       } else {
         showToast('감지된 오디오 파일이 없습니다.');
+      }
+    }
+
+    async function removeDuplicateTracks() {
+      const seen = new Set();
+      const unique = [];
+      let removed = 0;
+      for (const t of state.tracks) {
+        const key = (t.fileName || '').normalize('NFC').trim().toLowerCase();
+        if (key && seen.has(key)) {
+          await dbDelete('tracks', t.id);
+          removed++;
+        } else {
+          if (key) seen.add(key);
+          unique.push(t);
+        }
+      }
+      if (removed > 0) {
+        state.tracks = unique;
+        showToast(`중복된 곡 ${removed}개를 자동으로 정리했습니다.`);
       }
     }
 
@@ -1491,6 +1531,7 @@
         await openDB();
         state.tracks = await dbGetAll('tracks');
         state.tracks.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+        await removeDuplicateTracks();
         state.playlists = await dbGetAll('playlists');
         if (state.tracks.length > 0) {
           loadTrack(state.tracks[0].id, false);
